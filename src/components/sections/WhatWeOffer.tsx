@@ -32,7 +32,7 @@ const offeringThemes: Record<
     dialogBar: "from-brand-600 via-brand-500 to-brand-400",
     dialogGlow: "bg-brand-500/20",
     dialogIcon: "from-brand-600 to-brand-800",
-    pill: "border-brand-500/25 bg-brand-500/10 text-brand-700 dark:text-brand-200",
+    pill: "border-brand-500/25 bg-brand-500/10 text-brand-700 dark:border-brand-400/30 dark:bg-brand-500/15 dark:text-brand-200",
   },
   simulation: {
     icon: "border border-accent-500/40 bg-accent-500/10 text-accent-600 ring-1 ring-inset ring-accent-500/15 dark:border-accent-400/45 dark:bg-accent-500/15 dark:text-accent-300",
@@ -43,7 +43,7 @@ const offeringThemes: Record<
     dialogBar: "from-accent-600 via-accent-500 to-accent-300",
     dialogGlow: "bg-accent-500/20",
     dialogIcon: "from-accent-500 to-accent-700",
-    pill: "border-accent-500/25 bg-accent-500/10 text-accent-700 dark:text-accent-200",
+    pill: "border-accent-500/30 bg-accent-500/10 text-accent-800 dark:border-accent-400/35 dark:bg-accent-500/15 dark:text-accent-200",
   },
   design: {
     icon: "border border-brand-500/35 bg-gradient-to-br from-brand-500/10 to-accent-500/10 text-brand-600 ring-1 ring-inset ring-brand-500/10 dark:border-brand-400/35 dark:text-brand-200",
@@ -54,7 +54,7 @@ const offeringThemes: Record<
     dialogBar: "from-brand-600 via-brand-500 to-accent-500",
     dialogGlow: "bg-brand-500/15",
     dialogIcon: "from-brand-600 to-accent-600",
-    pill: "border-line bg-surface-2 text-body",
+    pill: "border-line bg-surface-2 text-body dark:border-white/15 dark:bg-white/10 dark:text-brand-100",
   },
   research: {
     icon: "border border-brand-800/25 bg-brand-900/5 text-brand-800 ring-1 ring-inset ring-brand-900/10 dark:border-white/25 dark:bg-white/10 dark:text-brand-100",
@@ -89,7 +89,10 @@ export function WhatWeOffer() {
             return (
               <Reveal as="li" key={offering.title} delay={i * 0.08} className="h-full">
                 <article className="h-full" aria-labelledby={`offering-${offering.theme}-title`}>
-                  <Card prominent className={classNames("flex h-full flex-col p-6 sm:p-7", theme.cardGlow)}>
+                  <Card
+                    prominent
+                    className={classNames("flex h-full flex-col p-6 sm:p-7", theme.cardGlow)}
+                  >
                     <span
                       className={classNames(
                         "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-all duration-300",
@@ -100,7 +103,7 @@ export function WhatWeOffer() {
                       <Icon size={24} aria-hidden="true" focusable="false" />
                     </span>
 
-                    <p className="mt-5 text-[11px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted transition-colors duration-300 group-hover:text-accent-600 dark:group-hover:text-accent-300">
+                    <p className="mt-5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-muted transition-colors duration-300 group-hover:text-accent-600 dark:group-hover:text-accent-300">
                       {offering.tagline}
                     </p>
 
@@ -185,7 +188,7 @@ function OfferingDialog({
       description={offering.description}
       accentBarClassName={theme.dialogBar}
       glowClassName={theme.dialogGlow}
-      className="max-w-xl"
+      className="max-w-2xl"
       id={dialogId}
     >
       <div
@@ -198,40 +201,47 @@ function OfferingDialog({
         <Icon size={28} aria-hidden="true" focusable="false" />
       </div>
 
-      <p className="mt-5 text-base leading-relaxed text-body">{offering.details}</p>
+      {offering.intro && (
+        <p className="mt-5 text-base leading-relaxed text-body">{offering.intro}</p>
+      )}
 
-      <h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
-        Example work
-      </h3>
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${offering.title} examples`}>
-        {offering.examples.map((example) => (
-          <li
-            key={example}
-            className={classNames(
-              "rounded-full border px-3 py-1.5 text-xs font-medium",
-              theme.pill
+      {offering.introItems && offering.introItems.length > 0 && (
+        <BulletList items={offering.introItems} className="mt-5" />
+      )}
+
+      {offering.lead && offering.lead.length > 0 && (
+        <div className="mt-5 space-y-3">
+          {offering.lead.map((paragraph, index) => (
+            <p key={`lead-${index}`} className="text-sm leading-relaxed break-words text-body sm:text-base">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-6 space-y-6">
+        {offering.sections.map((section) => (
+          <div key={section.title}>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">
+              {section.title}
+            </h3>
+            {section.paragraphs?.map((paragraph, index) => (
+              <p
+                key={`${section.title}-${index}`}
+                className="mt-2 text-sm leading-relaxed break-words text-body sm:text-base"
+              >
+                {paragraph}
+              </p>
+            ))}
+            {section.chips && section.chips.length > 0 && (
+              <ChipList chips={section.chips} pillClassName={theme.pill} className="mt-3" />
             )}
-          >
-            {example}
-          </li>
+            {section.items && section.items.length > 0 && (
+              <BulletList items={section.items} className="mt-3" />
+            )}
+          </div>
         ))}
-      </ul>
-
-      <h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
-        What we deliver
-      </h3>
-      <ul className="mt-3 space-y-2.5">
-        {offering.highlights.map((item) => (
-          <li key={item} className="flex gap-3 text-sm leading-relaxed text-body">
-            <CheckCircle2
-              size={18}
-              className="mt-0.5 shrink-0 text-accent-500"
-              aria-hidden="true"
-            />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
+      </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button type="button" variant="primary" onClick={handleGetInTouch}>
@@ -242,5 +252,54 @@ function OfferingDialog({
         </Button>
       </div>
     </Dialog>
+  );
+}
+
+function BulletList({
+  items,
+  className,
+}: {
+  items: string[];
+  className?: string;
+}) {
+  return (
+    <ul className={classNames("space-y-2.5", className)}>
+      {items.map((item) => (
+        <li key={item} className="flex gap-3 text-sm leading-relaxed text-body">
+          <CheckCircle2
+            size={18}
+            className="mt-0.5 shrink-0 text-accent-500"
+            aria-hidden="true"
+          />
+          <span className="min-w-0 break-words">{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ChipList({
+  chips,
+  pillClassName,
+  className,
+}: {
+  chips: string[];
+  pillClassName: string;
+  className?: string;
+}) {
+  return (
+    <ul className={classNames("flex flex-wrap gap-2", className)} role="list">
+      {chips.map((chip) => (
+        <li
+          key={chip}
+          className={classNames(
+            "rounded-full border px-3 py-1.5 text-xs font-medium leading-snug break-words",
+            pillClassName
+          )}
+        >
+          {chip}
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -29,15 +29,23 @@ export type NavItem = {
 
 export type OfferingTheme = "software" | "simulation" | "design" | "research";
 
+export type OfferingSection = {
+  title: string;
+  paragraphs?: string[];
+  items?: string[];
+  chips?: string[];
+};
+
 export type Offering = {
   icon: LucideIcon;
   title: string;
   theme: OfferingTheme;
   tagline: string;
   description: string;
-  details: string;
-  highlights: string[];
-  examples: string[];
+  intro?: string;
+  introItems?: string[];
+  lead?: string[];
+  sections: OfferingSection[];
 };
 
 type NewsItem = {
@@ -84,25 +92,25 @@ export const navItems: NavItem[] = [
     children: [
       {
         label: "Software",
-        description: "Design automation & digital tools",
+        description: "Engineering solutions & validated packages",
         href: "#what-we-offer",
         icon: Code2,
       },
       {
         label: "Simulation",
-        description: "Thin-walled structural analysis",
+        description: "Nonlinear FE & thin-walled modeling",
         href: "#what-we-offer",
         icon: Cpu,
       },
       {
         label: "Design",
-        description: "Cold-formed steel design",
+        description: "Code-compliant CFS & steel design",
         href: "#what-we-offer",
         icon: DraftingCompass,
       },
       {
         label: "Research",
-        description: "Open-source codes & standards",
+        description: "Materials, methods & open tools",
         href: "#what-we-offer",
         icon: FlaskConical,
       },
@@ -134,69 +142,215 @@ export const offerings: Offering[] = [
     icon: Code2,
     title: "Software",
     theme: "software",
-    tagline: "Code provisions → production-ready tools",
+    tagline: "Easy-to-use engineering solutions",
     description:
-      "We develop custom structural design tools that automate calculations and optimize engineering workflows.",
-    details:
-      "From AISI S100 libraries to browser-based design apps, we turn code provisions into fast, auditable software that engineers can trust on every project.",
-    highlights: [
-      "Custom calculators and design automation",
-      "Web apps, APIs, and .NET / Julia packages",
-      "ICC-ES compliant workflows",
-      "Integration with BIM and fabrication tools",
+      "Web applications, console apps, customized proprietary solutions, and validated packages built for large-scale concurrent users.",
+    introItems: [
+      "Easy-to-use engineering solutions",
+      "Web applications and console apps",
+      "Customized proprietary solutions",
+      "Validated packages",
+      "Backend built for large-scale concurrent users",
+      "One-time purchase or subscription",
+      "Technical support",
     ],
-    examples: ["AISIS100.cs", "RunToSolve Apps", "Design automation APIs"],
+    sections: [
+      {
+        title: "Product & Technical",
+        items: [
+          "Cross-platform compatibility",
+          "API access for integrations",
+          "Import/export multiple file formats",
+          "Automated report generation",
+          "Real-time collaboration for teams",
+          "Version history / project tracking",
+          "Offline mode available",
+          "Open, auditable calculation engines — public on GitHub",
+        ],
+        chips: ["Windows", "Mac", "Linux", "DXF", "CSV", "Excel", "PDF"],
+      },
+      {
+        title: "Trust & Compliance",
+        items: [
+          "Compliant with industry standards",
+          "Data encryption & secure storage",
+          "Regular updates & feature releases",
+          "Peer-reviewed / third-party validated methodology",
+        ],
+        chips: ["AISC", "AISI", "Eurocode"],
+      },
+      {
+        title: "Performance",
+        items: [
+          "Fast solve times / optimized computation",
+          "Handles large, complex models without slowdown",
+          "Scalable from single projects to enterprise workloads",
+        ],
+      },
+    ],
   },
   {
     icon: Cpu,
     title: "Simulation",
     theme: "simulation",
-    tagline: "FEA & fire models you can validate",
+    tagline: "Deep nonlinear FE expertise",
     description:
-      "Our simulations model real-world loading and fire conditions to predict structural behavior with precision.",
-    details:
-      "We build and run finite-element models for thin-walled and cold-formed steel — buckling, fire exposure, and real-world load paths validated against industry benchmarks.",
-    highlights: [
-      "Elastic & inelastic buckling analysis",
-      "Fire resistance per ACI/TMS 216",
-      "Shell and beam finite elements",
-      "Benchmarked against commercial FEA",
+      "Models that capture the actual failure mechanism — with the software engineering to automate it and the code knowledge to make results usable.",
+    lead: [
+      "Deep nonlinear FE expertise, plus the software engineering to automate it, plus the code knowledge to make the results usable — usually three separate vendors.",
+      "Model captures the actual failure mechanism rather than approximating it.",
+      "The distinguishing thing isn't access to Abaqus and LS-DYNA — plenty of firms have that. It's the combination of knowing what makes a thin-walled steel model right, having published the validation criteria, and being able to automate it into thousands of runs that feed AISI S100 design checks directly.",
     ],
-    examples: ["TriShellFiniteElement.jl", "ACI216.jl", "Elastic buckling solvers"],
+    sections: [
+      {
+        title: "Nonlinear FE on commercial solvers",
+        paragraphs: [
+          "Shell-element models in Abaqus and LS-DYNA with nonlinear geometry, material, and connection behavior — validated against physical test data, applied to CFS shear walls, web crippling, storage racks, and base plates.",
+        ],
+      },
+      {
+        title: "Automation and scale",
+        paragraphs: [
+          "AbaqusBuilder.jl generates .inp files programmatically, and RescaleScripts.jl runs those jobs on cloud HPC. That combination means hundreds of parametric models instead of one hand-built model — which is what actually turns simulation into design rules and span tables.",
+        ],
+      },
+      {
+        title: "Its own solvers",
+        paragraphs: [
+          "Elastic buckling, constrained finite strip, 3D frame, and shell FEA written from scratch in Julia. Owning the solver means it can be embedded anywhere and run fast.",
+        ],
+        chips: [
+          "CUFSM.jl",
+          "cFSM.jl",
+          "OpenSectionBuckling.jl",
+          "InstantFrame.jl",
+          "BasePlateFEA.jl",
+          "Ferrite.jl",
+        ],
+      },
+      {
+        title: "Simulation wired to the codes",
+        paragraphs: [
+          "Simulation output feeds directly into AISI S100 / SDI / SFIA checks rather than sitting in a results file.",
+        ],
+        chips: ["AISIS100.jl / .cs", "SDIComposite.jl", "SFIASections.jl", "SteelDeck.jl"],
+      },
+      {
+        title: "Delivered as software",
+        paragraphs: [
+          "So the simulation capability ships to clients as a tool instead of only a report — including buckling analysis exposed to AI assistants.",
+        ],
+        chips: ["APIs", "Lambda functions", "Web apps", "MCP server"],
+      },
+      {
+        title: "We model the mechanisms that matter",
+        paragraphs: [
+          "Shell elements throughout, with nonlinear geometry (large displacement and rotation), nonlinear material, and nonlinear connection behavior — plus contact. That combination is what's required to capture local/distortional buckling, web crippling, and post-peak softening, and it's the type of model Moen has published on for CFS shear walls and web crippling.",
+        ],
+      },
+      {
+        title: "Geometric imperfections and residual stress effects",
+        paragraphs: [
+          "Treated as first-class inputs. Thin-walled member capacity is imperfection-sensitive, so a high-fidelity model has to seed realistic imperfection fields rather than start from a perfect geometry. Moen's academic work on CFS imperfections and elastic buckling underpins this, and the CUFSM.jl / cFSM.jl / OpenSectionBuckling.jl tooling produces the buckling mode shapes used to do it properly.",
+        ],
+      },
+      {
+        title: "Validation against physical tests",
+        paragraphs: [
+          "Moen co-authored the SSRC/journal work on FE modeling recommendations for web crippling — explicitly about which model features are required and how to validate them. Publishing the modeling-best-practices side is different from just running solvers.",
+        ],
+      },
+      {
+        title: "Solver choice matched to the physics",
+        paragraphs: [
+          "Abaqus for implicit static and quasi-static collapse; LS-DYNA for cyclic, dynamic, and impact response where explicit integration and severe post-buckling need it.",
+        ],
+      },
+      {
+        title: "Parametric fidelity at scale",
+        paragraphs: [
+          "AbaqusBuilder.jl writes .inp decks programmatically and RescaleScripts.jl runs them on cloud HPC. High-fidelity models are expensive, so hundreds of runs across geometry, thickness, and material is where the mesh-converged model actually earns its cost — it becomes a design equation or span table instead of one data point.",
+        ],
+      },
+      {
+        title: "Its own shell FE formulation",
+        paragraphs: [
+          "A triangular shell element implemented in Ferrite.jl with both elastic and geometric stiffness matrices — used in TriShellFiniteElement.jl.",
+        ],
+      },
+    ],
   },
   {
     icon: DraftingCompass,
     title: "Design",
     theme: "design",
-    tagline: "Optimized members, buildable details",
+    tagline: "Design engines, not just analysis",
     description:
-      "We combine engineering principles and computation to deliver efficient, practical, and safe structural designs.",
-    details:
-      "Our design work pairs structural judgment with computational optimization — delivering member selections, connection details, and documentation that fabricators and erectors can act on.",
-    highlights: [
-      "Cold-formed steel member design",
-      "Profile and system-level optimization",
-      "Connection and anchorage design",
-      "Code-compliant calculation packages",
+      "Automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+    intro:
+      "RunToSolve's design capability centers on automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+    sections: [
+      {
+        title: "Design engines, not just analysis",
+        paragraphs: [
+          "Julia libraries implemented with code-compliant design checks, so structural designs are generated and verified against code in the same pipeline rather than analyzed separately.",
+        ],
+      },
+      {
+        title: "Optimization & automation",
+        paragraphs: [
+          "Structural member design tables are generated computationally (optimization-driven) instead of by hand, letting manufacturers get design tables and catalogues tailored to specific product lines quickly.",
+        ],
+        chips: ["Joists", "Deck panels", "Beams", "Studs"],
+      },
+      {
+        title: "Component-level to structural-level design modeling",
+        paragraphs: [
+          "From baseplate for rack systems to roof panels, design decisions for specific problems, calibrated against physical test data rather than pure theory.",
+        ],
+      },
+      {
+        title: "From design to deliverable",
+        paragraphs: [
+          "The web app layer (with Docker containers) wraps these design engines into tools that close the loop from calculation to a client-ready document.",
+        ],
+        chips: ["Bills of materials", "Analysis", "PDF design reports"],
+      },
+      {
+        title: "Data-Driven Engineering Design tools",
+        paragraphs: [
+          "Models trained on physical test databases to predict design capacities, live at apps.runtosolve.com. LLM-driven interfaces over Julia-based engineering solvers, letting engineers query/generate designs conversationally.",
+        ],
+      },
     ],
-    examples: ["CFS member optimization", "Purlin line analysis", "ICC-ES packages"],
   },
   {
     icon: FlaskConical,
     title: "Research",
     theme: "research",
-    tagline: "Open science that moves the industry",
+    tagline: "Open research for structural systems",
     description:
-      "We explore emerging materials, design methods, and computational tools to advance structural engineering innovation.",
-    details:
-      "We publish open-source tools, contribute to standards development, and partner with manufacturers and universities to push steel construction technology forward.",
-    highlights: [
-      "Open-source R&D on GitHub",
-      "Conference papers and industry collaboration",
-      "New materials and design methods",
-      "AI-assisted engineering workflows",
+      "Innovative materials, cross-sectional configurations, and advanced computational methods — shared through publications, open-source tools, and industry collaboration.",
+    sections: [
+      {
+        title: "What do we research?",
+        paragraphs: [
+          "We conduct research on innovative materials, cross-sectional configurations, and advanced computational analysis and design methodologies for structural systems. Our work spans numerical simulation, finite element analysis, optimization, and experimental validation to better understand structural behavior and improve engineering solutions. By combining rigorous research with practical engineering applications, we develop methods that enhance structural safety, efficiency, and constructability while addressing emerging challenges in the built environment.",
+        ],
+      },
+      {
+        title: "Who are our collaborators?",
+        paragraphs: [
+          "We collaborate with manufacturers and industry partners to advance engineering standards and best practices that improve structural design, manufacturing, and performance. Through joint research initiatives, product development, and technical evaluation, we help bridge the gap between academic research and industry implementation. Our work provides the technical foundation needed to support new products, refine design methodologies, and improve the reliability and efficiency of structural systems.",
+        ],
+      },
+      {
+        title: "How do we share our work?",
+        paragraphs: [
+          "We disseminate our research through peer-reviewed publications, open-source software, and presentations at national and international conferences. By making our computational tools and research findings openly available, we enable engineers, researchers, and students to reproduce, validate, and build upon our work. We are committed to advancing the structural engineering community by promoting transparency, collaboration, and the practical application of research through accessible technical resources.",
+        ],
+      },
     ],
-    examples: ["JuliaCon minisymposia", "CFSEI & NASCC talks", "MCP + AI agents"],
   },
 ];
 
