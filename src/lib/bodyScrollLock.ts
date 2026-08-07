@@ -25,11 +25,22 @@ export function unlockBodyScroll() {
   if (lockCount > 0) return;
 
   const { body } = document;
+  const html = document.documentElement;
+  const y = savedScrollY;
+
+  const previousBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+
   body.style.position = "";
   body.style.top = "";
   body.style.left = "";
   body.style.right = "";
   body.style.width = "";
   body.style.overflow = "";
-  window.scrollTo(0, savedScrollY);
+
+  window.scrollTo({ top: y, left: 0, behavior: "auto" });
+
+  requestAnimationFrame(() => {
+    html.style.scrollBehavior = previousBehavior;
+  });
 }

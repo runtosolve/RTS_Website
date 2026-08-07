@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
@@ -9,6 +9,27 @@ import { offerings } from "@/data/site";
 import type { Offering, OfferingTheme } from "@/data/site";
 import { navigateToSection } from "@/lib/scrollToSection";
 import { classNames } from "@/lib/classNames";
+
+/** Turn "apps.runtosolve.com" into an accent-colored external link. */
+function withAppsLink(text: string): ReactNode {
+  const host = "apps.runtosolve.com";
+  const at = text.indexOf(host);
+  if (at === -1) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <a
+        href="http://apps.runtosolve.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-accent-500 underline underline-offset-2 hover:text-accent-600"
+      >
+        {host}
+      </a>
+      {text.slice(at + host.length)}
+    </>
+  );
+}
 
 const offeringThemes: Record<
   OfferingTheme,
@@ -71,6 +92,7 @@ const offeringThemes: Record<
 
 export function WhatWeOffer() {
   const [activeOffering, setActiveOffering] = useState<Offering | null>(null);
+  const closeOffering = useCallback(() => setActiveOffering(null), []);
 
   return (
     <>
@@ -156,11 +178,18 @@ export function WhatWeOffer() {
         <OfferingDialog
           offering={activeOffering}
           dialogId={`offering-dialog-${activeOffering.theme}`}
-          onClose={() => setActiveOffering(null)}
+          onClose={closeOffering}
         />
       )}
     </>
   );
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function OfferingDialog({
@@ -174,6 +203,12 @@ function OfferingDialog({
 }) {
   const theme = offeringThemes[offering.theme];
   const Icon = offering.icon;
+  const centered = offering.dialogAlign === "center";
+  // Design tagline matches the first section heading — show it once as the section title.
+  const dialogSubtitle =
+    offering.tagline === offering.sections[0]?.title
+      ? undefined
+      : offering.tagline;
 
   const handleGetInTouch = () => {
     navigateToSection("#contact", onClose);
@@ -184,66 +219,112 @@ function OfferingDialog({
       open
       onClose={onClose}
       title={offering.title}
-      subtitle={offering.tagline}
+      subtitle={dialogSubtitle}
       description={offering.description}
       accentBarClassName={theme.dialogBar}
       glowClassName={theme.dialogGlow}
-      className="max-w-2xl"
+      className="max-w-2xl sm:max-w-2xl"
       id={dialogId}
+      align={centered ? "center" : "start"}
+      leading={
+        <div
+          aria-hidden="true"
+          className={classNames(
+            "inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br text-white shadow-glow",
+            theme.dialogIcon
+          )}
+        >
+          <Icon size={28} aria-hidden="true" focusable="false" />
+        </div>
+      }
     >
-      <div
-        aria-hidden="true"
+      <p
         className={classNames(
-          "mt-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br text-white shadow-glow",
-          theme.dialogIcon
+          "mt-5 text-pretty text-sm leading-relaxed break-words text-body sm:text-base",
+          centered && "mx-auto max-w-prose text-center"
         )}
       >
-        <Icon size={28} aria-hidden="true" focusable="false" />
-      </div>
-
-      {offering.intro && (
-        <p className="mt-5 text-base leading-relaxed text-body">{offering.intro}</p>
-      )}
+        {offering.intro ?? offering.description}
+      </p>
 
       {offering.introItems && offering.introItems.length > 0 && (
-        <BulletList items={offering.introItems} className="mt-5" />
+        <BulletList items={offering.introItems} className="mt-5" centered={centered} />
       )}
 
       {offering.lead && offering.lead.length > 0 && (
-        <div className="mt-5 space-y-3">
+        <div
+          className={classNames(
+            "mt-5 space-y-3",
+            centered && "mx-auto max-w-prose text-center"
+          )}
+        >
           {offering.lead.map((paragraph, index) => (
-            <p key={`lead-${index}`} className="text-sm leading-relaxed break-words text-body sm:text-base">
+            <p
+              key={`${dialogId}-lead-${index}`}
+              className="text-pretty text-sm leading-relaxed break-words text-body sm:text-base"
+            >
               {paragraph}
             </p>
           ))}
         </div>
       )}
 
-      <div className="mt-6 space-y-6">
-        {offering.sections.map((section) => (
-          <div key={section.title}>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-heading">
-              {section.title}
-            </h3>
-            {section.paragraphs?.map((paragraph, index) => (
-              <p
-                key={`${section.title}-${index}`}
-                className="mt-2 text-sm leading-relaxed break-words text-body sm:text-base"
+      <div className="mt-6 space-y-8 sm:space-y-9">
+        {offering.sections.map((section, sectionIndex) => {
+          const sectionHeadingId = `${dialogId}-section-${sectionIndex}-${slugify(section.title)}`;
+
+          return (
+            <section
+              key={sectionHeadingId}
+              aria-labelledby={sectionHeadingId}
+              className={classNames(centered && "mx-auto max-w-prose")}
+            >
+              <h3
+                id={sectionHeadingId}
+                className={classNames(
+                  "text-xs font-semibold uppercase tracking-wider text-heading",
+                  centered && "text-center"
+                )}
               >
-                {paragraph}
-              </p>
-            ))}
-            {section.chips && section.chips.length > 0 && (
-              <ChipList chips={section.chips} pillClassName={theme.pill} className="mt-3" />
-            )}
-            {section.items && section.items.length > 0 && (
-              <BulletList items={section.items} className="mt-3" />
-            )}
-          </div>
-        ))}
+                {section.title}
+              </h3>
+
+              {section.paragraphs?.map((paragraph, index) => (
+                <p
+                  key={`${sectionHeadingId}-p-${index}`}
+                  className={classNames(
+                    "mt-2 text-pretty text-sm leading-relaxed break-words text-body sm:text-base",
+                    centered && "text-center"
+                  )}
+                >
+                  {withAppsLink(paragraph)}
+                </p>
+              ))}
+
+              {section.chips && section.chips.length > 0 && (
+                <ChipList
+                  chips={section.chips}
+                  pillClassName={theme.pill}
+                  className="mt-3"
+                  centered={centered}
+                  label={`${section.title} tags`}
+                />
+              )}
+
+              {section.items && section.items.length > 0 && (
+                <BulletList items={section.items} className="mt-3" centered={centered} />
+              )}
+            </section>
+          );
+        })}
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <div
+        className={classNames(
+          "mt-8 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap",
+          centered ? "items-stretch sm:items-center sm:justify-center" : undefined
+        )}
+      >
         <Button type="button" variant="primary" onClick={handleGetInTouch}>
           Get in touch
         </Button>
@@ -258,20 +339,38 @@ function OfferingDialog({
 function BulletList({
   items,
   className,
+  centered = false,
 }: {
   items: string[];
   className?: string;
+  centered?: boolean;
 }) {
   return (
-    <ul className={classNames("space-y-2.5", className)}>
-      {items.map((item) => (
-        <li key={item} className="flex gap-3 text-sm leading-relaxed text-body">
+    <ul
+      role="list"
+      className={classNames(
+        "space-y-2.5",
+        centered && "mx-auto w-full max-w-prose",
+        className
+      )}
+    >
+      {items.map((item, index) => (
+        <li
+          key={`${index}-${item}`}
+          className={classNames(
+            "flex gap-3 text-sm leading-relaxed text-body",
+            centered ? "mx-auto w-full max-w-md justify-center text-left sm:max-w-lg" : undefined
+          )}
+        >
           <CheckCircle2
             size={18}
             className="mt-0.5 shrink-0 text-accent-500"
             aria-hidden="true"
+            focusable="false"
           />
-          <span className="min-w-0 break-words">{item}</span>
+          <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+            {withAppsLink(item)}
+          </span>
         </li>
       ))}
     </ul>
@@ -282,18 +381,30 @@ function ChipList({
   chips,
   pillClassName,
   className,
+  centered = false,
+  label,
 }: {
   chips: string[];
   pillClassName: string;
   className?: string;
+  centered?: boolean;
+  label: string;
 }) {
   return (
-    <ul className={classNames("flex flex-wrap gap-2", className)} role="list">
+    <ul
+      role="list"
+      className={classNames(
+        "flex flex-wrap gap-2",
+        centered && "justify-center",
+        className
+      )}
+      aria-label={label}
+    >
       {chips.map((chip) => (
         <li
           key={chip}
           className={classNames(
-            "rounded-full border px-3 py-1.5 text-xs font-medium leading-snug break-words",
+            "max-w-full rounded-full border px-3 py-1.5 text-xs font-medium leading-snug break-words [overflow-wrap:anywhere]",
             pillClassName
           )}
         >
