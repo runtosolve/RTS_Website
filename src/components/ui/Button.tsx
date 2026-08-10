@@ -15,7 +15,7 @@ type BaseProps = {
 };
 
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [--tw-ring-offset-color:rgb(var(--surface))]";
+  "group/btn relative inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [--tw-ring-offset-color:rgb(var(--surface))]";
 
 const variants: Record<Variant, string> = {
   primary:

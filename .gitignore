@@ -31,9 +31,8 @@ dist-ssr
 # Env
 .env
 .env.*
-!.env.example
 
-# Raw company media — web copies live in src/assets/hero/
+# Raw company media (not shipped)
 RunToSolve website pictures/
 iloveimg-converted/
 RunToSolveLogo.png

@@ -52,9 +52,3 @@ export function handleAnchorClick(
   scrollAfterLayout(href);
 }
 
-export function navigateToSection(hash: string, onBeforeScroll?: () => void) {
-  if (!hash.startsWith("#")) return;
-  onBeforeScroll?.();
-  window.history.replaceState(null, "", hash);
-  scrollAfterLayout(hash);
-}

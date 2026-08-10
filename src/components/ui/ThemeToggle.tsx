@@ -21,7 +21,7 @@ export function ThemeToggle({ onDark = false, className }: ThemeToggleProps) {
       aria-pressed={isDark}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className={classNames(
-        "relative grid h-11 w-11 place-items-center overflow-hidden rounded-full transition-colors duration-300",
+        "relative grid h-11 w-11 touch-manipulation place-items-center overflow-hidden rounded-full transition-colors duration-300",
         onDark
           ? "text-white hover:bg-white/15"
           : "text-heading hover:bg-brand-500/10 dark:hover:bg-white/10",

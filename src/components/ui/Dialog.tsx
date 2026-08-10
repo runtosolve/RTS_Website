@@ -20,7 +20,6 @@ type DialogProps = {
   title: string;
   subtitle?: string;
   description?: string;
-  /** Optional content rendered above the title (e.g. icon). */
   leading?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -138,7 +137,7 @@ export function Dialog({
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             className={classNames(
-              "relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-card shadow-card sm:max-h-[min(80dvh,720px)] sm:rounded-3xl",
+              "relative z-10 flex max-h-[min(92vh,920px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-card shadow-card supports-[height:100dvh]:max-h-[min(92dvh,920px)] sm:max-h-[min(80vh,720px)] sm:rounded-3xl sm:supports-[height:100dvh]:max-h-[min(80dvh,720px)]",
               className
             )}
             onClick={(event) => event.stopPropagation()}
@@ -162,7 +161,7 @@ export function Dialog({
               ref={closeRef}
               type="button"
               onClick={onClose}
-              className="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-accent-500/40 hover:bg-accent-500/10 hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 sm:right-4 sm:top-4 sm:h-9 sm:w-9"
+              className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-accent-500/40 hover:bg-accent-500/10 hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 sm:right-4 sm:top-4 sm:h-9 sm:w-9"
               aria-label="Close dialog"
             >
               <X size={18} aria-hidden="true" focusable="false" />

@@ -6,11 +6,6 @@ import {
   FlaskConical,
   Mail,
   Linkedin,
-  Github,
-  Award,
-  Mic,
-  Calendar,
-  Boxes,
 } from "lucide-react";
 
 type NavChild = {
@@ -23,7 +18,6 @@ type NavChild = {
 export type NavItem = {
   label: string;
   href: string;
-  external?: boolean;
   children?: NavChild[];
 };
 
@@ -46,8 +40,6 @@ export type Offering = {
   introItems?: string[];
   lead?: string[];
   sections: OfferingSection[];
-  /** Centered dialog body for Software / Simulation / Design */
-  dialogAlign?: "start" | "center";
 };
 
 type NewsItem = {
@@ -56,16 +48,6 @@ type NewsItem = {
   title: string;
   description: string;
   meta: string[];
-};
-
-export type LinkedInPost = {
-  category: string;
-  icon: LucideIcon;
-  title: string;
-  excerpt: string;
-  date: string;
-  reactions: number;
-  href: string;
 };
 
 type SocialLink = {
@@ -81,10 +63,6 @@ export const site = {
   email: "contact@runtosolve.com",
   founded: 2019,
   linkedin: "https://www.linkedin.com/company/runtosolve/posts/?feedView=all",
-  github: "https://github.com/runtosolve",
-  apps: "https://apps.runtosolve.com/login",
-  youtube: "https://www.youtube.com/watch?v=mV3uEi1iIXo",
-  youtubeId: "mV3uEi1iIXo",
 };
 
 export const navItems: NavItem[] = [
@@ -119,24 +97,12 @@ export const navItems: NavItem[] = [
     ],
   },
   { label: "About", href: "#about" },
-  { label: "Resources", href: "#resources" },
-  { label: "Apps", href: site.apps, external: true },
-  { label: "GitHub", href: site.github, external: true },
-  { label: "Contact", href: "#contact" },
 ];
 
 export const hero = {
-  tags: [
-    "Metal Buildings",
-    "Light Steel Framing",
-    "Storage Rack Systems",
-    "Composite Decks",
-    "Cold-formed Steel",
-  ],
   title: "We equip you with the engineering insight to perform and grow.",
   subtitle:
     "RunToSolve is an engineering technology company advancing industries with software, simulation, design and research.",
-  primaryCta: { label: "Get Started", href: "#contact" },
 };
 
 export const offerings: Offering[] = [
@@ -144,7 +110,6 @@ export const offerings: Offering[] = [
     icon: Code2,
     title: "Software",
     theme: "software",
-    dialogAlign: "center",
     tagline: "Easy-to-use engineering solutions",
     description:
       "Web applications, console apps, customized proprietary solutions, and validated packages built for large-scale concurrent users.",
@@ -210,7 +175,6 @@ export const offerings: Offering[] = [
     icon: Cpu,
     title: "Simulation",
     theme: "simulation",
-    dialogAlign: "center",
     tagline: "Deep nonlinear FE expertise",
     description:
       "Models that capture the actual failure mechanism — with the software engineering to automate it and the code knowledge to make results usable.",
@@ -368,7 +332,6 @@ export const offerings: Offering[] = [
     icon: DraftingCompass,
     title: "Design",
     theme: "design",
-    dialogAlign: "center",
     tagline: "Design engines, not just analysis",
     description:
       "Automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
@@ -416,7 +379,6 @@ export const offerings: Offering[] = [
     icon: FlaskConical,
     title: "Research",
     theme: "research",
-    dialogAlign: "center",
     tagline: "Open research for structural systems",
     description:
       "Innovative materials, cross-sectional configurations, and advanced computational methods — shared through publications, open-source tools, and industry collaboration.",
@@ -447,7 +409,7 @@ export const about = {
   eyebrow: "About RunToSolve",
   title: "Engineering expertise, meet modern software.",
   intro:
-    "RunToSolve advances the steel construction industry by pairing structural engineering depth with modern software development.",
+    "RunToSolve advances the construction industry by pairing structural engineering depth with modern software development.",
   points: [
     "Research & optimization tools for steel manufacturers, fabricators, engineers, and developers.",
     "Code-compliant engineering solutions and automated design workflows.",
@@ -499,88 +461,7 @@ export const news: NewsItem[] = [
   },
 ];
 
-export const resources = {
-  description:
-    "Watch our latest video to learn how we bring simulation, software, and design research to the steel construction industry.",
-  videoTitle: "Metal building purlin line strength by computation",
-  cta: { label: "View Resources", href: site.github },
-};
-
-export const linkedInPosts: LinkedInPost[] = [
-  {
-    category: "Event",
-    icon: Calendar,
-    title: "Heading to JuliaCon 2026",
-    excerpt:
-      "Cris Moen will lead the “Engineering with Julia” minisymposium in Mainz, Germany. Julia is at the core of how we build our tools.",
-    date: "2d",
-    reactions: 34,
-    href: "https://juliacon.org/2026/",
-  },
-  {
-    category: "AI + Open Source",
-    icon: Cpu,
-    title: "Elastic Buckling, Powered by AI",
-    excerpt:
-      "At the CFSEI Expo, Chu Ding demoed an open-source package for elastic buckling analysis — plus AI agents using the Model Context Protocol (MCP) to run it reliably.",
-    date: "1mo",
-    reactions: 78,
-    href: "https://github.com/runtosolve",
-  },
-  {
-    category: "Conference",
-    icon: Mic,
-    title: "Designing with Data at NASCC",
-    excerpt:
-      "We led the “Designing with Data” session at the North American Steel Construction Conference in Atlanta — recent wins and open challenges in data-driven design.",
-    date: "2mo",
-    reactions: 21,
-    href: site.linkedin,
-  },
-  {
-    category: "Open Source",
-    icon: Github,
-    title: "TriShellFiniteElement.jl",
-    excerpt:
-      "An open-source Mindlin triangular shell finite element for Ferrite.jl — targeting thin-walled analysis, benchmarked against Abaqus S4R/S3R.",
-    date: "2mo",
-    reactions: 10,
-    href: "https://github.com/runtosolve/TriShellFiniteElement.jl",
-  },
-  {
-    category: "Open Source",
-    icon: Code2,
-    title: "Beyond Spreadsheets: AISIS100.cs",
-    excerpt:
-      "The AISI S100 spec as callable, open-source .NET methods — tension, compression, flexure, shear, connections, and distortional buckling across editions.",
-    date: "3mo",
-    reactions: 29,
-    href: "https://github.com/runtosolve",
-  },
-  {
-    category: "Open Source",
-    icon: Boxes,
-    title: "ACI216.jl Released",
-    excerpt:
-      "A Julia package for concrete fire-resistance checks per ACI/TMS 216.1M-14 — temperature interpolation, strength reduction, and prescriptive checks.",
-    date: "3mo",
-    reactions: 9,
-    href: "https://github.com/runtosolve/ACI216.jl",
-  },
-  {
-    category: "Award",
-    icon: Award,
-    title: "Most Impactful Hack — AEC Tech",
-    excerpt:
-      "Chu Ding and team won Most Impactful Hack at the AEC Tech Hackathon (CORE studio, Thornton Tomasetti) for an LLM-powered contract & scope tool.",
-    date: "7mo",
-    reactions: 23,
-    href: site.linkedin,
-  },
-];
-
 export const socials: SocialLink[] = [
   { label: "Email", href: `mailto:${site.email}`, icon: Mail },
   { label: "LinkedIn", href: site.linkedin, icon: Linkedin },
-  { label: "GitHub", href: site.github, icon: Github },
 ];

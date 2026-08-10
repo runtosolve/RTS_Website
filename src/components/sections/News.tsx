@@ -9,7 +9,7 @@ export function News() {
       id="news"
       eyebrow="Recent News & Insight"
       title="Latest achievements and innovations"
-      description="Stay updated with what our team is building, presenting, and winning across the steel and AEC technology community."
+      description="Stay updated with what our team is building, presenting, and winning across the AEC technology community."
     >
       <ul className="grid gap-6 md:grid-cols-2">
         {news.map((item, i) => (

@@ -121,7 +121,7 @@ export function About() {
               Leadership
             </span>
 
-            <div className="relative mt-6 flex items-center gap-5">
+            <div className="relative mt-6 flex items-start gap-4 sm:items-center sm:gap-5">
               {photo ? (
                 <img
                   src={photo}
@@ -130,7 +130,7 @@ export function About() {
                   height={112}
                   loading="lazy"
                   className={classNames(
-                    "h-24 w-24 rounded-2xl object-cover ring-2 ring-white/20 transition-all duration-300 sm:h-28 sm:w-28",
+                    "h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-white/20 transition-all duration-300 sm:h-28 sm:w-28",
                     "group-hover:ring-accent-400/60 group-hover:shadow-glow"
                   )}
                 />
@@ -142,7 +142,7 @@ export function About() {
                   {initials(leadership.name)}
                 </span>
               )}
-              <figcaption>
+              <figcaption className="min-w-0">
                 <p className="font-display text-2xl font-bold transition-colors duration-300 group-hover:text-white">
                   {leadership.name}
                 </p>
@@ -175,7 +175,7 @@ export function About() {
               <LinkButton
                 href={leadership.linkedin}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 variant="glass"
                 aria-label="Connect on LinkedIn (opens in a new tab)"
                 className="transition-all duration-300 group-hover:bg-white/25 group-hover:shadow-glow"

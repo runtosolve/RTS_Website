@@ -38,11 +38,11 @@ npm run preview  # preview the production build
 src/
 ├─ components/
 │  ├─ layout/        # Navbar, Footer
-│  ├─ sections/      # Hero, About, WhatWeOffer, Resources, News, LinkedInCarousel, Contact
+│  ├─ sections/      # Hero, About, WhatWeOffer, News
 │  └─ ui/            # Button, Card, Dialog, Container, Section, Reveal, SEO, Logo, ThemeToggle
-├─ data/             # site.ts, heroImages.ts, teamImages.ts
+├─ data/             # site.ts, teamImages.ts
 ├─ hooks/            # useScrolled, useActiveSection (scroll-spy)
-├─ lib/              # cn.ts, scrollToSection.ts
+├─ lib/              # classNames.ts, scrollToSection.ts, bodyScrollLock.ts
 ├─ theme/            # ThemeProvider (light/dark)
 ├─ App.tsx           # Page composition + skip link
 ├─ index.css         # Tailwind layers, tokens, reduced-motion support
@@ -51,12 +51,8 @@ src/
 
 ## Customization
 
-- **Content** — edit `src/data/site.ts` (nav, hero, offerings, news, resources, socials).
+- **Content** — edit `src/data/site.ts` (nav, hero, offerings, news, socials).
 - **Theme** — brand/accent colors and fonts live in `tailwind.config.js`.
-- **Hero images** — drop landscape images (≈2560px wide) into `src/assets/hero/`.
-  They're auto-loaded into the hero slideshow (Ken Burns + crossfade) via
-  `src/data/heroImages.ts` — no code changes needed.
-- **Video** — set `resources.youtubeId` in `src/data/site.ts` to embed a real video.
 
 ## Accessibility & SEO
 

@@ -36,8 +36,6 @@ jobs:
         run: npm run lint
 
       - name: Build
-        env:
-          VITE_STATICFORMS_API_KEY: ${{ secrets.VITE_STATICFORMS_API_KEY }}
         run: npm run build
 
       - name: Upload Pages artifact

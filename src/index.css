@@ -110,22 +110,25 @@
     text-wrap: balance;
   }
 
-  @keyframes heroKenBurns {
-    0% {
-      transform: scale(1.05) translate3d(0, 0, 0);
+  @keyframes heroAmbient {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.85;
     }
     50% {
-      transform: scale(1.16) translate3d(-1.6%, -1.2%, 0);
-    }
-    100% {
-      transform: scale(1.05) translate3d(0, 0, 0);
+      transform: translate3d(3%, -2%, 0) scale(1.08);
+      opacity: 1;
     }
   }
 
-  .hero-kenburns {
-    animation: heroKenBurns 28s ease-in-out infinite;
-    will-change: transform;
-    backface-visibility: hidden;
+  .hero-ambient {
+    animation: heroAmbient 22s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .hero-ambient-delayed {
+    animation-delay: -11s;
   }
 
   .logo-invert {

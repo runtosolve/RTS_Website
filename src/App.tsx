@@ -5,10 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { WhatWeOffer } from "@/components/sections/WhatWeOffer";
 import { About } from "@/components/sections/About";
-import { Resources } from "@/components/sections/Resources";
 import { News } from "@/components/sections/News";
-import { LinkedInCarousel } from "@/components/sections/LinkedInCarousel";
-import { Contact } from "@/components/sections/Contact";
 import { scrollToSection } from "@/lib/scrollToSection";
 
 export default function App() {
@@ -40,10 +37,7 @@ export default function App() {
         <Hero />
         <WhatWeOffer />
         <About />
-        <Resources />
         <News />
-        <LinkedInCarousel />
-        <Contact />
       </main>
 
       <Footer />

@@ -1,30 +1,28 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { classNames } from "@/lib/classNames";
-import { navItems, hero, site } from "@/data/site";
+import { navItems, site } from "@/data/site";
 import type { NavItem } from "@/data/site";
 import { Logo } from "@/components/ui/Logo";
-import { LinkButton } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useScrolled } from "@/hooks/useScrolled";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/bodyScrollLock";
 import { handleAnchorClick } from "@/lib/scrollToSection";
+import { useTheme } from "@/theme/ThemeProvider";
 
 const sectionIds = navItems
-  .filter((item) => !item.external && item.href.startsWith("#"))
+  .filter((item) => item.href.startsWith("#"))
   .map((item) => item.href.replace("#", ""));
-
-function externalLabel(label: string) {
-  return `${label} (opens in a new tab)`;
-}
 
 export function Navbar() {
   const scrolled = useScrolled(24);
+  const { theme } = useTheme();
   const active = useActiveSection(sectionIds);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const onDark = theme === "dark" && !scrolled;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -36,7 +34,7 @@ export function Navbar() {
       menuButtonRef.current?.focus();
     };
     const closeOnWideViewport = () => {
-      if (window.matchMedia("(min-width: 1024px)").matches) {
+      if (window.matchMedia("(min-width: 768px)").matches) {
         setMenuOpen(false);
       }
     };
@@ -49,8 +47,6 @@ export function Navbar() {
       window.removeEventListener("resize", closeOnWideViewport);
     };
   }, [menuOpen]);
-
-  const onDark = !scrolled;
 
   return (
     <header
@@ -77,33 +73,32 @@ export function Navbar() {
           href="#top"
           aria-label={`${site.name} — back to top`}
           onClick={(e) => handleAnchorClick(e, "#top")}
-          className="rounded-lg"
+          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
         >
           <Logo light={onDark} />
         </a>
 
-        <ul className="hidden items-center gap-0 lg:flex xl:gap-0.5">
-          {navItems.map((item) => (
-            <DesktopNavItem
-              key={item.label}
-              item={item}
-              onDark={onDark}
-              active={active}
-            />
-          ))}
-        </ul>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ul className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => (
+              <DesktopNavItem
+                key={item.label}
+                item={item}
+                onDark={onDark}
+                active={active}
+              />
+            ))}
+          </ul>
 
-        <div className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className={classNames(
+              "mx-1 hidden h-6 w-px shrink-0 md:block",
+              onDark ? "bg-white/25" : "bg-line"
+            )}
+          />
+
           <ThemeToggle onDark={onDark} />
-          <div className="hidden lg:block">
-            <LinkButton
-              href={hero.primaryCta.href}
-              size="md"
-              onClick={(e) => handleAnchorClick(e, hero.primaryCta.href)}
-            >
-              {hero.primaryCta.label}
-            </LinkButton>
-          </div>
 
           <button
             ref={menuButtonRef}
@@ -113,7 +108,7 @@ export function Navbar() {
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             className={classNames(
-              "grid h-11 w-11 place-items-center rounded-full transition-colors lg:hidden",
+              "grid h-11 w-11 touch-manipulation place-items-center rounded-full transition-colors md:hidden",
               onDark ? "text-white hover:bg-white/10" : "text-heading hover:bg-brand-500/10"
             )}
           >
@@ -134,7 +129,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: "easeInOut" }}
-            className="max-h-[calc(100vh-var(--header-offset))] max-h-[calc(100dvh-var(--header-offset))] overflow-y-auto overscroll-contain border-t border-line bg-surface shadow-card lg:hidden"
+            className="max-h-[calc(100vh-var(--header-offset))] overflow-y-auto overscroll-contain border-t border-line bg-surface shadow-card supports-[height:100dvh]:max-h-[calc(100dvh-var(--header-offset))] md:hidden"
           >
             <ul className="container-px flex flex-col gap-1 py-4">
               {navItems.map((item, i) => (
@@ -146,40 +141,15 @@ export function Navbar() {
                 >
                   <a
                     href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noreferrer" : undefined}
-                    aria-label={
-                      item.external ? externalLabel(item.label) : undefined
-                    }
                     onClick={(e) =>
                       handleAnchorClick(e, item.href, () => setMenuOpen(false))
                     }
                     className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-body hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-300"
                   >
                     {item.label}
-                    {item.external && (
-                      <ExternalLink
-                        size={16}
-                        className="opacity-60"
-                        aria-hidden="true"
-                      />
-                    )}
                   </a>
                 </motion.li>
               ))}
-              <li className="px-1 pt-3">
-                <LinkButton
-                  href={hero.primaryCta.href}
-                  className="w-full"
-                  onClick={(e) =>
-                    handleAnchorClick(e, hero.primaryCta.href, () =>
-                      setMenuOpen(false)
-                    )
-                  }
-                >
-                  {hero.primaryCta.label}
-                </LinkButton>
-              </li>
             </ul>
           </motion.div>
         )}
@@ -202,12 +172,12 @@ function DesktopNavItem({
   const closeTimer = useRef<number>();
   const popupId = useId();
 
-  const isActive = !item.external && active === item.href.replace("#", "");
+  const isActive = active === item.href.replace("#", "");
 
   const linkClasses = classNames(
-    "relative flex items-center gap-1 rounded-full px-2.5 py-2 text-sm font-medium transition-colors duration-300 xl:px-3.5",
+    "relative flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
     onDark
-      ? "text-white/85 hover:text-white"
+      ? "text-white hover:text-white"
       : "text-body hover:text-brand-600 dark:hover:text-brand-300"
   );
 
@@ -216,21 +186,11 @@ function DesktopNavItem({
       <li>
         <a
           href={item.href}
-          target={item.external ? "_blank" : undefined}
-          rel={item.external ? "noreferrer" : undefined}
-          aria-label={item.external ? externalLabel(item.label) : undefined}
           aria-current={isActive ? "location" : undefined}
           onClick={(e) => handleAnchorClick(e, item.href)}
           className={linkClasses}
         >
           {item.label}
-          {item.external && (
-            <ExternalLink
-              size={13}
-              className="opacity-70"
-              aria-hidden="true"
-            />
-          )}
           {isActive && (
             <motion.span
               layoutId="nav-active"
@@ -300,7 +260,7 @@ function DesktopNavItem({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute left-0 top-full w-72 pt-3"
+            className="absolute right-0 top-full w-72 pt-3 md:right-auto md:left-1/2 md:-translate-x-1/2"
           >
             <div className="overflow-hidden rounded-2xl border border-line bg-card p-2 shadow-card ring-1 ring-black/5 dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] dark:ring-white/10">
               {item.children.map((child) => (
@@ -312,7 +272,7 @@ function DesktopNavItem({
                 >
                   {child.icon && (
                     <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-600 transition-colors group-hover:bg-accent-500 group-hover:text-white dark:text-brand-300">
-                      <child.icon size={18} />
+                      <child.icon size={18} aria-hidden="true" />
                     </span>
                   )}
                   <span>

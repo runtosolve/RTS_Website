@@ -13,7 +13,7 @@ export function Footer() {
           <div className="max-w-sm">
             <Logo light />
             <p className="mt-4 text-sm leading-relaxed text-brand-200">
-              {site.legalName} — advancing the steel construction industry with
+              {site.legalName} — advancing the construction industry with
               software, simulation, design, and research since {site.founded}.
             </p>
           </div>
@@ -27,13 +27,6 @@ export function Footer() {
                 <li key={item.label}>
                   <a
                     href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noreferrer" : undefined}
-                    aria-label={
-                      item.external
-                        ? `${item.label} (opens in a new tab)`
-                        : undefined
-                    }
                     onClick={(e) => handleAnchorClick(e, item.href)}
                     className="text-brand-200 transition-colors hover:text-white link-underline"
                   >
@@ -65,10 +58,10 @@ export function Footer() {
                       : label
                   }
                   target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noreferrer" : undefined}
-                  className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-all duration-300 hover:-translate-y-1 hover:bg-accent-500"
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="group grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-white/10 text-white shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-accent-400/60 hover:bg-accent-500 hover:shadow-[0_14px_30px_-12px_rgba(249,115,22,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                 >
-                  <Icon size={18} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" className="transition-transform duration-300 group-hover:scale-110" />
                 </a>
               ))}
             </div>
@@ -79,7 +72,7 @@ export function Footer() {
           <p>
             © {year} {site.legalName}. All rights reserved.
           </p>
-          <p>Advancing Steel Construction Through Innovation</p>
+          <p>Advancing construction through innovation</p>
         </div>
       </Container>
     </footer>
