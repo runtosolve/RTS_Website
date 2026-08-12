@@ -5,7 +5,7 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/runtosolve-website/",
+  base: "/",
   build: {
     target: ["es2018", "safari14"],
   },
