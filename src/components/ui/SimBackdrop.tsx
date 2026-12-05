@@ -31,7 +31,8 @@ type Lines = { color: number[]; nfo: number; npts: number; anchor: Uint32Array; 
 
 type SimFile = {
   grey?: boolean; // field value 255 = grey (yielded / no value), as in the viewer
-  palette?: "concrete";
+  palette?: "concrete" | "rgb";
+  colors?: string[]; // "rgb" palette: hex colour of each stored value
   kf?: number[];
   charts?: ChartData[];
   loads?: Loads;
@@ -65,6 +66,7 @@ type Sim = {
   view: View;
   grey: boolean;
   concrete: boolean;
+  colors: string[] | null;
   kf: number[] | null; // analysis step of each stored frame (the charts use every step)
   charts: ChartData[];
   loads: Loads | null;
@@ -109,11 +111,12 @@ async function loadSim(): Promise<Sim | null> {
   for (const k of Object.keys(view) as (keyof View)[]) if (q.get(k)) view[k] = Number(q.get(k));
   return {
     id: entry.id,
-    engine: entry.engine ?? "Ferrite.jl",
+    engine: entry.engine ?? "Ferrite.jl simulation",
     title: entry.title || f.title,
     view,
     grey: !!f.grey,
     concrete: f.palette === "concrete",
+    colors: f.palette === "rgb" && f.colors ? f.colors : null,
     kf: f.kf ?? null,
     charts: f.charts ?? [],
     loads: f.loads ?? null,
@@ -165,6 +168,8 @@ precision mediump float;
 uniform float sz;
 uniform float grey;   // 1: f ≈ 1 (stored 255) is drawn grey
 uniform float concrete; // 1: lab-test look (stored 0 crack face, 1…201 concrete tone, 250 steel, 254 load)
+uniform float rgb;      // 1: stored value is an index into the colour table
+uniform sampler2D pal;  // colour table, 256 × 1
 varying float f;
 varying vec3 vp;
 vec3 hsv(float h, float s, float v) {
@@ -182,6 +187,7 @@ void main() {
         : g > 249.5 ? vec3(0.45, 0.50, 0.57)
         : mix(vec3(0.69, 0.68, 0.65), vec3(0.79, 0.78, 0.75), (g - 1.0) / 200.0);
   }
+  if (rgb > 0.5) col = texture2D(pal, vec2((f * 255.0 + 0.5) / 256.0, 0.5)).rgb;
   vec3 n = normalize(cross(dFdx(vp), dFdy(vp)));
   float lit = 0.5 + 0.5 * abs(n.z);
   float dep = clamp(vp.z / sz + 0.5, 0.0, 1.0);
@@ -208,7 +214,7 @@ function norm(a: number[]) {
 export function SimBackdrop({ animate, className }: { animate: boolean; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [title, setTitle] = useState<string | null>(null);
-  const [engine, setEngine] = useState("Ferrite.jl");
+  const [engine, setEngine] = useState("Ferrite.jl simulation");
   const [ready, setReady] = useState(false);
   const [charts, setCharts] = useState<ChartData[]>([]);
   const chartUpdate = useRef<ChartUpdate | null>(null);
@@ -258,6 +264,8 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         lc: gl.getUniformLocation(p, "lc"),
         grey: gl.getUniformLocation(p, "grey"),
         concrete: gl.getUniformLocation(p, "concrete"),
+        rgb: gl.getUniformLocation(p, "rgb"),
+        pal: gl.getUniformLocation(p, "pal"),
       });
       const uf = uni(faceProg), ul = uni(lineProg);
 
@@ -277,6 +285,20 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       };
       const fb = ibo(sim.faces), eb = ibo(sim.edges), kb = ibo(sim.feature);
       const hasFaces = sim.faces.length > 0;
+      // colour table for "rgb" files: one texel per stored value
+      let palTex: WebGLTexture | null = null;
+      if (sim.colors) {
+        const px = new Uint8Array(256 * 4);
+        sim.colors.slice(0, 256).forEach((h, i) => {
+          for (let c = 0; c < 3; c++) px[i * 4 + c] = parseInt(h.slice(2 * c, 2 * c + 2), 16);
+          px[i * 4 + 3] = 255;
+        });
+        palTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, palTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+        for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      }
       // load arrows (force vectors, anchor forces): positions rebuilt every frame
       const nLinePts = sim.lines.reduce((a, l) => a + l.npts, 0);
       const lineVerts = new Float32Array(nLinePts * 4);
@@ -383,6 +405,12 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
           setCommon(uf);
           gl.uniform1f(uf.grey, sim.grey ? 1 : 0);
           gl.uniform1f(uf.concrete, sim.concrete ? 1 : 0);
+          gl.uniform1f(uf.rgb, palTex ? 1 : 0);
+          if (palTex) {
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, palTex);
+            gl.uniform1i(uf.pal, 0);
+          }
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, fb);
           gl.drawElements(gl.TRIANGLES, sim.faces.length, itype, 0);
           gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -479,7 +507,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       {charts.length > 0 && <SimCharts charts={charts} loads={hasLoads} register={(fn) => (chartUpdate.current = fn)} />}
       {title && (
         <div className="absolute bottom-4 right-5 hidden text-[11px] tracking-wide text-muted/70 md:block">
-          {engine} simulation · {title}
+          {engine} · {title}
         </div>
       )}
     </div>

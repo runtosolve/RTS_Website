@@ -115,7 +115,7 @@
     {
       "id": "ldpm-concrete-beam-3pb",
       "file": "ldpm-concrete-beam-3pb.json",
-      "engine": "LDPM.jl",
+      "engine": "LDPM.jl simulation",
       "title": "Plain concrete beam · three-point bending to fracture",
       "view": {
         "az": 205,
@@ -124,6 +124,21 @@
         "swing": 25,
         "x": 0.27,
         "y": -0.04,
+        "my": -0.5
+      }
+    },
+    {
+      "id": "cfs-building-framing",
+      "file": "cfs-building-framing.json",
+      "engine": "RunToSolve framing model",
+      "title": "Three-story cold-formed steel bearing-wall building · framing",
+      "view": {
+        "az": 225,
+        "elev": 20,
+        "zoom": 1.05,
+        "swing": 30,
+        "x": 0.47,
+        "y": -0.08,
         "my": -0.5
       }
     }
