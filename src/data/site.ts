@@ -100,7 +100,7 @@ export const navItems: NavItem[] = [
 ];
 
 export const hero = {
-  title: "Engineering insight to perform and grow.",
+  title: "Engineering insight to perform and grow",
   subtitle:
     "RunToSolve leads engineering advances for government and industries with open-source software, simulation, design and research.",
 };

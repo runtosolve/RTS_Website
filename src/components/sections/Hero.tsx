@@ -72,7 +72,7 @@ export function Hero() {
             <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400">
               Engineering insight
             </span>{" "}
-            to perform and grow.
+            to perform and grow
           </motion.h1>
 
           <motion.p
