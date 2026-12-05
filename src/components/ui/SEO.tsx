@@ -7,9 +7,9 @@ type SEOProps = {
 };
 
 const DEFAULTS = {
-  title: "RunToSolve - Steel Construction industry solutions",
+  title: "RunToSolve — Engineering technology for government and industry",
   description:
-    "RunToSolve, LLC is an engineering technology company advancing the steel construction industry with software, simulation, design, and research for cold-formed steel.",
+    "RunToSolve, LLC advances government and industry with software, simulation, design, and research.",
   url: "https://www.runtosolve.com",
 };
 

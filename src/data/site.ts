@@ -34,7 +34,7 @@ export type Offering = {
   icon: LucideIcon;
   title: string;
   theme: OfferingTheme;
-  tagline: string;
+  tagline?: string;
   description: string;
   intro?: string;
   introItems?: string[];
@@ -78,19 +78,19 @@ export const navItems: NavItem[] = [
       },
       {
         label: "Simulation",
-        description: "Nonlinear FE & thin-walled modeling",
+        description: "Nonlinear FE through failure, dynamics & impact",
         href: "#what-we-offer",
         icon: Cpu,
       },
       {
         label: "Design",
-        description: "Code-compliant CFS & steel design",
+        description: "Code-compliant structural design automation",
         href: "#what-we-offer",
         icon: DraftingCompass,
       },
       {
         label: "Research",
-        description: "Materials, methods & open tools",
+        description: "Sponsored research, methods & open tools",
         href: "#what-we-offer",
         icon: FlaskConical,
       },
@@ -100,9 +100,9 @@ export const navItems: NavItem[] = [
 ];
 
 export const hero = {
-  title: "We equip you with the engineering insight to perform and grow.",
+  title: "Engineering insight to perform and grow.",
   subtitle:
-    "RunToSolve is an engineering technology company advancing industries with software, simulation, design and research.",
+    "RunToSolve leads engineering advances for government and industries with open-source software, simulation, design and research.",
 };
 
 export const offerings: Offering[] = [
@@ -110,7 +110,6 @@ export const offerings: Offering[] = [
     icon: Code2,
     title: "Software",
     theme: "software",
-    tagline: "Easy-to-use engineering solutions",
     description:
       "Web applications, console apps, customized proprietary solutions, and validated packages built for large-scale concurrent users.",
     introItems: [
@@ -143,11 +142,11 @@ export const offerings: Offering[] = [
       {
         title: "Trust & Compliance",
         paragraphs: [
-          "Compliant with industry standards (AISC, AISI, Eurocode, etc.). Data encryption & secure storage. Regular updates & feature releases. Peer-reviewed / third-party validated methodology.",
+          "Compliant with industry standards (AISC, AISI, ACI, ASCE 7, Eurocode, etc.). Data encryption & secure storage. Regular updates & feature releases. Peer-reviewed / third-party validated methodology.",
         ],
-        chips: ["AISC", "AISI", "Eurocode"],
+        chips: ["AISC", "AISI", "ACI", "ASCE 7", "Eurocode"],
         items: [
-          "Compliant with industry standards (AISC, AISI, Eurocode, etc.)",
+          "Compliant with industry standards (AISC, AISI, ACI, ASCE 7, Eurocode, etc.)",
           "Data encryption & secure storage",
           "Regular updates & feature releases",
           "Peer-reviewed / third-party validated methodology",
@@ -175,34 +174,34 @@ export const offerings: Offering[] = [
     icon: Cpu,
     title: "Simulation",
     theme: "simulation",
-    tagline: "Deep nonlinear FE expertise",
     description:
-      "Models that capture the actual failure mechanism — with the software engineering to automate it and the code knowledge to make results usable.",
+      "Steel and concrete models that capture the actual failure mechanism, run at scale on cloud HPC and automated end to end.",
     lead: [
       "Deep nonlinear FE expertise, plus the software engineering to automate it, plus the code knowledge to make the results usable — usually three separate vendors.",
       "Model captures the actual failure mechanism rather than approximating it.",
-      "The distinguishing thing isn't access to Abaqus and LS-DYNA — plenty of firms have that. It's the combination of knowing what makes a thin-walled steel model right, having published the validation criteria, and being able to automate it into thousands of runs that feed AISI S100 design checks directly.",
+      "The distinguishing thing isn't access to Abaqus and LS-DYNA — plenty of firms have that. It's the combination of knowing what makes a nonlinear steel or concrete model right, having published the validation criteria, and being able to automate it into thousands of runs that feed design checks and design rules directly.",
     ],
     sections: [
       {
         title: "Nonlinear FE on commercial solvers",
         paragraphs: [
-          "Shell-element models in Abaqus and LS-DYNA with nonlinear geometry, material, and connection behavior — validated against physical test data, applied to CFS shear walls, web crippling, storage racks, and base plates.",
+          "Shell and solid finite element models in Abaqus and LS-DYNA with nonlinear geometry, material, connection, and contact behavior — including steel–concrete contact on solid concrete foundations — validated against physical tests and independent analyses, with mesh convergence studies.",
         ],
-        chips: ["Abaqus", "LS-DYNA"],
+        chips: ["Abaqus", "LS-DYNA", "Shell & solid elements", "Steel–concrete contact"],
         items: [
-          "CFS shear walls",
+          "Cold-formed steel shear walls",
           "Web crippling",
           "Storage racks",
-          "Base plates",
+          "Base plates on concrete foundations",
+          "Steel and concrete components",
         ],
       },
       {
-        title: "Automation and scale",
+        title: "Simulation campaigns on cloud HPC",
         paragraphs: [
-          "AbaqusBuilder.jl generates .inp files programmatically, and RescaleScripts.jl runs those jobs on cloud HPC. That combination means hundreds of parametric models instead of one hand-built model — which is what actually turns simulation into design rules and span tables.",
+          "We run large, high-fidelity nonlinear simulation campaigns on cloud high-performance computing — AWS EC2, Rescale, and dedicated cloud servers — using our own tools to generate input files, submit and monitor batch jobs, extract results, and produce reports. AbaqusBuilder.jl generates .inp files programmatically, which means hundreds of parametric models instead of one hand-built model — what actually turns simulation into design rules and span tables.",
         ],
-        chips: ["AbaqusBuilder.jl", "RescaleScripts.jl"],
+        chips: ["AWS EC2", "Rescale", "Dedicated cloud servers", "AbaqusBuilder.jl", "RescaleScripts.jl"],
         items: [
           "Hundreds of parametric models instead of one hand-built model",
           "Which is what actually turns simulation into design rules and span tables",
@@ -284,13 +283,37 @@ export const offerings: Offering[] = [
       {
         title: "Validation against physical tests",
         paragraphs: [
-          "Moen co-authored the SSRC/journal work on FE modeling recommendations for web crippling — explicitly about which model features are required and how to validate them. Publishing the modeling-best-practices side is different from just running solvers.",
+          "Every model is checked with mesh convergence studies and validated against independent analyses and physical tests — for example, base plate rotational stiffness within 5% of an independent analysis. Moen co-authored the SSRC/journal work on FE modeling recommendations for web crippling — explicitly about which model features are required and how to validate them. Publishing the modeling-best-practices side is different from just running solvers.",
         ],
         chips: ["SSRC", "Web crippling"],
         items: [
           "FE modeling recommendations for web crippling",
           "Explicitly about which model features are required and how to validate them",
           "Publishing the modeling-best-practices side is different from just running solvers",
+        ],
+      },
+      {
+        title: "Concrete through cracking, crushing, and softening",
+        paragraphs: [
+          "Nonlinear modeling of concrete through cracking, crushing, and post-peak softening, including mesoscale Lattice Discrete Particle Model (LDPM) analysis developed with Professor Gianluca Cusatis of Northwestern University under a National Science Foundation program on ultra-high-performance fiber-reinforced concrete structures through collapse.",
+        ],
+        chips: ["Concrete damage & fracture", "LDPM", "UHPC", "Solid concrete foundations"],
+        items: [
+          "Cracking, crushing, and post-peak softening",
+          "Mesoscale LDPM analysis with Gianluca Cusatis",
+          "Validated against tests through collapse",
+        ],
+      },
+      {
+        title: "Dynamics, impact, and extreme loading",
+        paragraphs: [
+          "Explicit dynamic analysis for impact and extreme loads — rate-dependent material behavior, contact, damage, and failure — for steel and concrete structures and infrastructure components such as bridge piers and foundations.",
+        ],
+        chips: ["LS-DYNA explicit", "Rate-dependent materials", "Contact", "Damage & failure"],
+        items: [
+          "Impact and extreme loading",
+          "Rate-dependent material behavior",
+          "Bridge piers and foundations",
         ],
       },
       {
@@ -332,11 +355,10 @@ export const offerings: Offering[] = [
     icon: DraftingCompass,
     title: "Design",
     theme: "design",
-    tagline: "Design engines, not just analysis",
     description:
-      "Automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+      "Automated, code-compliant structural design tools for steel and concrete members, systems, and loads.",
     intro:
-      "RunToSolve's design capability centers on automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+      "RunToSolve's design capability centers on automated, code-compliant structural design tools — cold-formed steel (CFS), steel deck and composite slabs, storage racks, wind loads, and fire resistance of concrete.",
     sections: [
       {
         title: "Design engines, not just analysis",
@@ -379,9 +401,8 @@ export const offerings: Offering[] = [
     icon: FlaskConical,
     title: "Research",
     theme: "research",
-    tagline: "Open research for structural systems",
     description:
-      "Innovative materials, cross-sectional configurations, and advanced computational methods — shared through publications, open-source tools, and industry collaboration.",
+      "Innovative materials, structural systems, and computational methods, sponsored by government and industry and shared openly.",
     sections: [
       {
         title: "What do we research?",
@@ -392,13 +413,13 @@ export const offerings: Offering[] = [
       {
         title: "Who are our collaborators?",
         paragraphs: [
-          "We collaborate with manufacturers and industry partners to advance engineering standards and best practices that improve structural design, manufacturing, and performance. Through joint research initiatives, product development, and technical evaluation, we help bridge the gap between academic research and industry implementation. Our work provides the technical foundation needed to support new products, refine design methodologies, and improve the reliability and efficiency of structural systems.",
+          "We collaborate with government agencies, universities, engineering firms, manufacturers, and industry partners to advance engineering standards and best practices that improve structural design, manufacturing, and performance. Our team has managed more than $5 million in sponsored research, including National Science Foundation programs. Through joint research initiatives, product development, and technical evaluation, we help bridge the gap between academic research and industry implementation. Our work provides the technical foundation needed to support new products, refine design methodologies, and improve the reliability and efficiency of structural systems.",
         ],
       },
       {
         title: "How do we share our work?",
         paragraphs: [
-          "We disseminate our research through peer-reviewed publications, open-source software, and presentations at national and international conferences. By making our computational tools and research findings openly available, we enable engineers, researchers, and students to reproduce, validate, and build upon our work. We are committed to advancing the structural engineering community by promoting transparency, collaboration, and the practical application of research through accessible technical resources.",
+          "We disseminate our research through peer-reviewed publications, open-source software (more than 100 public repositories at github.com/runtosolve), and presentations at national and international conferences. By making our computational tools and research findings openly available, we enable engineers, researchers, and students to reproduce, validate, and build upon our work. We are committed to advancing the structural engineering community by promoting transparency, collaboration, and the practical application of research through accessible technical resources.",
         ],
       },
     ],
@@ -406,17 +427,17 @@ export const offerings: Offering[] = [
 ];
 
 export const about = {
-  eyebrow: "About RunToSolve",
-  title: "Engineering expertise, meet modern software.",
-  intro:
-    "RunToSolve advances the construction industry by pairing structural engineering depth with modern software development.",
+  title: "What we work on",
   points: [
-    "Research & optimization tools for steel manufacturers, fabricators, engineers, and developers.",
+    "High-fidelity nonlinear simulation for public agencies, engineering firms, and manufacturers.",
+    "Research & optimization tools for manufacturers, fabricators, engineers, and developers.",
     "Code-compliant engineering solutions and automated design workflows.",
     "Custom web & software applications backed by open-source R&D.",
   ],
   capabilities: [
-    "Finite Element Analysis (FEA)",
+    "Nonlinear Finite Element Analysis (FEA)",
+    "Cloud high-performance computing",
+    "Sponsored research",
     "Structural optimization",
     "ICC-ES code compliance",
     "Automated engineering workflows",
@@ -436,7 +457,7 @@ export const leadership = {
   location: "Baltimore, Maryland, United States",
   imageKey: "cris-moen",
   bio: [
-    "Structural engineer and software builder specializing in cold-formed steel, thin-walled structures, and computational design.",
+    "Structural engineer and software builder with 30 years of experience spanning concrete bridge design, sponsored research, and computational structural mechanics — from thin-walled steel to nonlinear concrete.",
     "Leads RunToSolve's mission to turn engineering standards into fast, reliable, open software.",
   ],
   linkedin: "https://www.linkedin.com/in/cris-moen-3b42a34/",

@@ -1,7 +1,10 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Github } from "lucide-react";
+import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { hero } from "@/data/site";
 import { classNames } from "@/lib/classNames";
+import { SimBackdrop } from "@/components/ui/SimBackdrop";
 
 const container = {
   hidden: {},
@@ -53,6 +56,7 @@ export function Hero() {
       aria-label="Introduction"
     >
       <HeroAmbientBackdrop animate={!reduceMotion} />
+      <SimBackdrop animate={!reduceMotion} className="z-[1]" />
 
       <Container className="relative z-10 w-full pt-[var(--header-offset)] pb-16 sm:pb-20">
         <motion.div
@@ -65,9 +69,8 @@ export function Hero() {
             variants={item}
             className="max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.65rem] xl:text-[4rem]"
           >
-            We equip you with the{" "}
             <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400">
-              engineering insight
+              Engineering insight
             </span>{" "}
             to perform and grow.
           </motion.h1>
@@ -78,6 +81,21 @@ export function Hero() {
           >
             {hero.subtitle}
           </motion.p>
+
+          <motion.div variants={item} className="mt-8">
+            <LinkButton
+              href="https://github.com/runtosolve"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="secondary"
+              size="lg"
+              aria-label="Explore our tools on GitHub (opens in a new tab)"
+            >
+              <Github size={20} aria-hidden="true" />
+              Explore our tools on GitHub
+              <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-0.5" />
+            </LinkButton>
+          </motion.div>
         </motion.div>
       </Container>
     </section>

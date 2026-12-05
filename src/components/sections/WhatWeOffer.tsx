@@ -96,10 +96,8 @@ export function WhatWeOffer() {
     <>
       <Section
         id="what-we-offer"
-        className="relative z-[1] border-t border-line bg-surface shadow-[0_-18px_50px_-28px_rgba(15,34,63,0.22)] !pt-14 sm:!pt-16 lg:!pt-20 dark:bg-[#15263f] dark:shadow-[0_-28px_70px_-24px_rgba(0,0,0,0.7)]"
-        eyebrow="What We Offer"
-        title="Dedicated engineering solutions"
-        description="Software, simulation, design, and research — the four pillars we bring to every construction challenge."
+        className="relative z-[1] border-t border-line bg-surface shadow-[0_-18px_50px_-28px_rgba(15,34,63,0.22)] !pt-10 sm:!pt-12 lg:!pt-14 dark:bg-[#15263f] dark:shadow-[0_-28px_70px_-24px_rgba(0,0,0,0.7)]"
+        eyebrow="Our Engineering Pillars"
       >
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {offerings.map((offering, i) => {
@@ -124,13 +122,15 @@ export function WhatWeOffer() {
                       <Icon size={24} aria-hidden="true" focusable="false" />
                     </span>
 
-                    <p className="mt-5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-muted transition-colors duration-300 group-hover:text-accent-700 dark:group-hover:text-accent-300">
-                      {offering.tagline}
-                    </p>
+                    {offering.tagline && (
+                      <p className="mt-5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-muted transition-colors duration-300 group-hover:text-accent-700 dark:group-hover:text-accent-300">
+                        {offering.tagline}
+                      </p>
+                    )}
 
                     <h3
                       id={`offering-${offering.theme}-title`}
-                      className="mt-2 text-lg font-semibold text-heading transition-colors duration-300 group-hover:text-brand-600 sm:text-xl dark:group-hover:text-brand-200"
+                      className={classNames(offering.tagline ? "mt-2" : "mt-5", "text-lg font-semibold text-heading transition-colors duration-300 group-hover:text-brand-600 sm:text-xl dark:group-hover:text-brand-200")}
                     >
                       {offering.title}
                     </h3>

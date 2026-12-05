@@ -1,7 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
-import { navItems, site, socials } from "@/data/site";
-import { handleAnchorClick } from "@/lib/scrollToSection";
+import { site, socials } from "@/data/site";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -9,33 +8,10 @@ export function Footer() {
   return (
     <footer className="bg-brand-900 text-brand-100">
       <Container className="py-14">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-[2fr_1fr]">
           <div className="max-w-sm">
             <Logo light />
-            <p className="mt-4 text-sm leading-relaxed text-brand-200">
-              {site.legalName} — advancing the construction industry with
-              software, simulation, design, and research since {site.founded}.
-            </p>
           </div>
-
-          <nav aria-label="Footer">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Explore
-            </h3>
-            <ul className="mt-4 space-y-2 text-sm">
-              {navItems.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    onClick={(e) => handleAnchorClick(e, item.href)}
-                    className="text-brand-200 transition-colors hover:text-white link-underline"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
@@ -72,7 +48,6 @@ export function Footer() {
           <p>
             © {year} {site.legalName}. All rights reserved.
           </p>
-          <p>Advancing construction through innovation</p>
         </div>
       </Container>
     </footer>

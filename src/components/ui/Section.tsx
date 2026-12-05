@@ -32,7 +32,7 @@ export function Section({
       id={id}
       aria-labelledby={labelledBy}
       className={classNames(
-        "scroll-mt-[var(--header-offset)] py-20 sm:py-24 lg:py-28",
+        "scroll-mt-[var(--header-offset)] py-12 sm:py-14 lg:py-16",
         className
       )}
     >
@@ -40,7 +40,7 @@ export function Section({
         <Container>
           {(eyebrow || title || description) && (
             <Reveal
-              className={classNames("mb-12 max-w-2xl", centered && "mx-auto text-center")}
+              className={classNames("mb-8 max-w-2xl", centered && "mx-auto text-center")}
             >
               {eyebrow && <span className="eyebrow">{eyebrow}</span>}
               {title && (

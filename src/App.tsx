@@ -4,7 +4,6 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { WhatWeOffer } from "@/components/sections/WhatWeOffer";
-import { About } from "@/components/sections/About";
 import { News } from "@/components/sections/News";
 import { scrollToSection } from "@/lib/scrollToSection";
 
@@ -36,7 +35,6 @@ export default function App() {
       >
         <Hero />
         <WhatWeOffer />
-        <About />
         <News />
       </main>
 

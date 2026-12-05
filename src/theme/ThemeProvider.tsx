@@ -20,29 +20,16 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 const STORAGE_KEY = "rts-theme";
+const FOLLOW_SYSTEM = false;
 
-function readStoredTheme(): Theme | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
+// The site has no theme toggle: it is always shown in the light theme (dark styles are kept for later use).
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "light";
-  const stored = readStoredTheme();
-  if (stored) return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
-  const hasUserPreference = useRef(readStoredTheme() !== null);
+  const hasUserPreference = useRef(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -60,7 +47,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (e: MediaQueryListEvent) => {
-      if (!hasUserPreference.current) {
+      if (!hasUserPreference.current && FOLLOW_SYSTEM) {
         setThemeState(e.matches ? "dark" : "light");
       }
     };

@@ -40,7 +40,7 @@ export function Card({
           className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-500/0 via-transparent to-accent-500/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:from-brand-500/[0.06] group-hover:to-accent-500/[0.08]"
         />
       )}
-      <div className="relative">{children}</div>
+      <div className="relative flex h-full flex-col">{children}</div>
     </motion.div>
   );
 }
