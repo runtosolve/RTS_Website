@@ -36,3 +36,5 @@ dist-ssr
 RunToSolve website pictures/
 iloveimg-converted/
 RunToSolveLogo.png
+.vercel
+.env*
