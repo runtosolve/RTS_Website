@@ -118,12 +118,12 @@
       "engine": "LDPM.jl",
       "title": "Plain concrete beam · three-point bending to fracture",
       "view": {
-        "az": 215,
-        "elev": 22,
-        "zoom": 0.68,
+        "az": 205,
+        "elev": 20,
+        "zoom": 0.74,
         "swing": 25,
         "x": 0.27,
-        "y": -0.06,
+        "y": -0.04,
         "my": -0.5
       }
     }

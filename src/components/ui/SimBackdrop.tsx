@@ -31,6 +31,7 @@ type Lines = { color: number[]; nfo: number; npts: number; anchor: Uint32Array; 
 
 type SimFile = {
   grey?: boolean; // field value 255 = grey (yielded / no value), as in the viewer
+  palette?: "concrete";
   kf?: number[];
   charts?: ChartData[];
   loads?: Loads;
@@ -63,6 +64,7 @@ type Sim = {
   engine: string;
   view: View;
   grey: boolean;
+  concrete: boolean;
   kf: number[] | null; // analysis step of each stored frame (the charts use every step)
   charts: ChartData[];
   loads: Loads | null;
@@ -111,6 +113,7 @@ async function loadSim(): Promise<Sim | null> {
     title: entry.title || f.title,
     view,
     grey: !!f.grey,
+    concrete: f.palette === "concrete",
     kf: f.kf ?? null,
     charts: f.charts ?? [],
     loads: f.loads ?? null,
@@ -161,6 +164,7 @@ const FS_FACE = `
 precision mediump float;
 uniform float sz;
 uniform float grey;   // 1: f ≈ 1 (stored 255) is drawn grey
+uniform float concrete; // 1: lab-test look (stored 0 crack face, 1…201 concrete tone, 250 steel, 254 load)
 varying float f;
 varying vec3 vp;
 vec3 hsv(float h, float s, float v) {
@@ -171,6 +175,13 @@ void main() {
   float band = min(floor(clamp(f, 0.0, 1.0) * 12.0), 11.0);
   vec3 col = hsv((1.0 - band / 11.0) * 240.0 / 360.0, 0.82, 0.96);
   col = mix(col, vec3(0.62), grey * step(0.998, f));
+  if (concrete > 0.5) {
+    float g = f * 255.0;
+    col = g < 0.5 ? vec3(0.13, 0.12, 0.11)
+        : g > 253.5 ? vec3(0.78, 0.06, 0.55)
+        : g > 249.5 ? vec3(0.45, 0.50, 0.57)
+        : mix(vec3(0.69, 0.68, 0.65), vec3(0.79, 0.78, 0.75), (g - 1.0) / 200.0);
+  }
   vec3 n = normalize(cross(dFdx(vp), dFdy(vp)));
   float lit = 0.5 + 0.5 * abs(n.z);
   float dep = clamp(vp.z / sz + 0.5, 0.0, 1.0);
@@ -246,6 +257,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         sz: gl.getUniformLocation(p, "sz"),
         lc: gl.getUniformLocation(p, "lc"),
         grey: gl.getUniformLocation(p, "grey"),
+        concrete: gl.getUniformLocation(p, "concrete"),
       });
       const uf = uni(faceProg), ul = uni(lineProg);
 
@@ -370,6 +382,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
           gl.useProgram(faceProg);
           setCommon(uf);
           gl.uniform1f(uf.grey, sim.grey ? 1 : 0);
+          gl.uniform1f(uf.concrete, sim.concrete ? 1 : 0);
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, fb);
           gl.drawElements(gl.TRIANGLES, sim.faces.length, itype, 0);
           gl.disable(gl.POLYGON_OFFSET_FILL);
