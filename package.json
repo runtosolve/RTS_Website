@@ -3,10 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "RunToSolve, LLC — engineering technology for the steel construction industry.",
+  "description": "RunToSolve, LLC \u2014 engineering technology for the steel construction industry.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },
@@ -17,6 +17,7 @@
     "iOS >= 14"
   ],
   "dependencies": {
+    "@vercel/analytics": "^1.6.1",
     "framer-motion": "^11.5.4",
     "lucide-react": "^0.441.0",
     "react": "^18.3.1",

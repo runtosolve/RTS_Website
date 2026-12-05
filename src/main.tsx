@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
+import { Analytics } from "@vercel/analytics/react";
 import App from "@/App";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import "@/index.css";
@@ -18,6 +19,7 @@ ReactDOM.createRoot(root).render(
       <ThemeProvider>
         <MotionConfig reducedMotion="user">
           <App />
+          <Analytics />
         </MotionConfig>
       </ThemeProvider>
     </HelmetProvider>

@@ -9,6 +9,10 @@ export default defineConfig({
   build: {
     target: ["es2018", "safari14"],
   },
+  // the build-time prerender (scripts/prerender.mjs) bundles its dependencies, some of which are CommonJS
+  ssr: {
+    noExternal: true,
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

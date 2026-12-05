@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "@vercel/analytics";
 import { classNames } from "@/lib/classNames";
 
 /**
@@ -6,8 +7,8 @@ import { classNames } from "@/lib/classNames";
  * filled von Mises contours in 12 bands (blue → cyan → green → yellow → red) with a thin outline.
  *
  * Simulations live in public/sims/ (made with tools/extract_backdrop.py) and are listed in
- * public/sims/manifest.json. One is picked per ISO week, so the hero rotates on its own; `?sim=<id>`
- * in the URL forces one (handy for previewing a new file).
+ * public/sims/manifest.json. One is picked at random on each visit; `?sim=<id>` in the URL forces one
+ * (handy for previewing a new file).
  */
 
 /**
@@ -15,7 +16,7 @@ import { classNames } from "@/lib/classNames";
  * x, y = model centre on wide screens and my = on phones, in canvas units (−1…1, y up)
  */
 type View = { az: number; elev: number; zoom: number; swing: number; x: number; y: number; my: number };
-type ManifestEntry = { id: string; file: string; title: string; view?: Partial<View> };
+type ManifestEntry = { id: string; file: string; title: string; engine?: string; view?: Partial<View> };
 const DEFAULT_VIEW: View = { az: 35, elev: 22, zoom: 1, swing: 360, x: 0.42, y: -0.02, my: 0.05 };
 type Manifest = { sims: ManifestEntry[] };
 
@@ -57,7 +58,9 @@ type SimFile = {
 type Index = Uint16Array | Uint32Array;
 
 type Sim = {
+  id: string;
   title: string;
+  engine: string;
   view: View;
   grey: boolean;
   kf: number[] | null; // analysis step of each stored frame (the charts use every step)
@@ -90,19 +93,12 @@ function b64(s: string): ArrayBuffer {
   return out.buffer;
 }
 
-function isoWeek(d: Date): number {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day);
-  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t.getTime() - y0.getTime()) / 86400000 + 1) / 7) + t.getUTCFullYear() * 53;
-}
-
 async function loadSim(): Promise<Sim | null> {
   const m: Manifest = await fetch(`${BASE}sims/manifest.json`).then((r) => r.json());
   if (!m.sims?.length) return null;
   const want = new URLSearchParams(window.location.search).get("sim");
-  const entry = m.sims.find((s) => s.id === want) ?? m.sims[isoWeek(new Date()) % m.sims.length];
+  // a different simulation on every visit (?sim=<id> forces one)
+  const entry = m.sims.find((s) => s.id === want) ?? m.sims[Math.floor(Math.random() * m.sims.length)];
   const f: SimFile = await fetch(`${BASE}sims/${entry.file}`).then((r) => r.json());
   const ix = (s?: string): Index => (!s ? new Uint16Array(0) : f.idx === 16 ? new Uint16Array(b64(s)) : new Uint32Array(b64(s)));
   // ?az=&elev=&zoom=&swing= override the manifest (for choosing a view)
@@ -110,6 +106,8 @@ async function loadSim(): Promise<Sim | null> {
   const view = { ...DEFAULT_VIEW, ...entry.view };
   for (const k of Object.keys(view) as (keyof View)[]) if (q.get(k)) view[k] = Number(q.get(k));
   return {
+    id: entry.id,
+    engine: entry.engine ?? "Ferrite.jl",
     title: entry.title || f.title,
     view,
     grey: !!f.grey,
@@ -199,6 +197,7 @@ function norm(a: number[]) {
 export function SimBackdrop({ animate, className }: { animate: boolean; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [title, setTitle] = useState<string | null>(null);
+  const [engine, setEngine] = useState("Ferrite.jl");
   const [ready, setReady] = useState(false);
   const [charts, setCharts] = useState<ChartData[]>([]);
   const chartUpdate = useRef<ChartUpdate | null>(null);
@@ -439,6 +438,8 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         .then((sim) => {
           if (disposed || !sim) return;
           setTitle(sim.title);
+          setEngine(sim.engine);
+          track("sim_view", { sim: sim.id });
           setCharts(sim.charts);
           setHasLoads(!!sim.loads);
           start(sim);
@@ -465,7 +466,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       {charts.length > 0 && <SimCharts charts={charts} loads={hasLoads} register={(fn) => (chartUpdate.current = fn)} />}
       {title && (
         <div className="absolute bottom-4 right-5 hidden text-[11px] tracking-wide text-muted/70 md:block">
-          Ferrite.jl simulation · {title}
+          {engine} simulation · {title}
         </div>
       )}
     </div>

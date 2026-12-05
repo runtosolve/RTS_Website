@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0f223f" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
 
     <title>RunToSolve — Engineering technology for government and industry</title>
-    <meta
-      name="description"
-      content="RunToSolve, LLC advances government and industry with software, simulation, design, and research."
-    />
+    <meta name="description" content="RunToSolve leads engineering advances for government and industry with open-source software, nonlinear simulation, structural design and research." />
     <link rel="canonical" href="https://www.runtosolve.com/" />
 
     <meta property="og:type" content="website" />
@@ -18,28 +18,24 @@
       property="og:title"
       content="RunToSolve — Engineering technology for government and industry"
     />
-    <meta
-      property="og:description"
-      content="Advancing government and industry with software, simulation, design, and research."
-    />
+    <meta property="og:description" content="RunToSolve leads engineering advances for government and industry with open-source software, nonlinear simulation, structural design and research." />
     <meta property="og:url" content="https://www.runtosolve.com/" />
-    <meta property="og:image" content="https://www.runtosolve.com/favicon.svg" />
-    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image" content="https://www.runtosolve.com/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
       content="RunToSolve — Engineering technology for government and industry"
     />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
       content="RunToSolve — Engineering technology for government and industry"
     />
-    <meta
-      name="twitter:description"
-      content="Advancing government and industry with software, simulation, design, and research."
-    />
-    <meta name="twitter:image" content="https://www.runtosolve.com/favicon.svg" />
+    <meta name="twitter:description" content="RunToSolve leads engineering advances for government and industry with open-source software, nonlinear simulation, structural design and research." />
+    <meta name="twitter:image" content="https://www.runtosolve.com/og-image.png" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -52,15 +48,64 @@
     />
 
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "RunToSolve, LLC",
-        "url": "https://www.runtosolve.com/",
-        "email": "contact@runtosolve.com",
-        "description": "Advancing government and industry with software, simulation, design, and research.",
-        "sameAs": ["https://www.linkedin.com/company/runtosolve"]
-      }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.runtosolve.com/#org",
+      "name": "RunToSolve, LLC",
+      "alternateName": "RunToSolve",
+      "url": "https://www.runtosolve.com/",
+      "logo": "https://www.runtosolve.com/favicon.svg",
+      "image": "https://www.runtosolve.com/og-image.png",
+      "email": "contact@runtosolve.com",
+      "foundingDate": "2019",
+      "slogan": "Get the answer.",
+      "description": "RunToSolve leads engineering advances for government and industry with open-source software, nonlinear simulation, structural design and research.",
+      "founder": {
+        "@type": "Person",
+        "name": "Cristopher D. Moen",
+        "honorificSuffix": "Ph.D., P.E.",
+        "jobTitle": "Founder",
+        "sameAs": [
+          "https://www.linkedin.com/in/cris-moen-3b42a34/"
+        ]
+      },
+      "knowsAbout": [
+        "Structural engineering",
+        "Nonlinear finite element analysis",
+        "Structural stability and buckling",
+        "Cold-formed steel",
+        "Steel storage racks",
+        "Metal building systems",
+        "Concrete fracture",
+        "Lattice Discrete Particle Model (LDPM)",
+        "Ferrite.jl",
+        "Julia",
+        "Engineering software development",
+        "Code-compliant structural design automation",
+        "Cloud HPC simulation",
+        "Structural test data"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/company/runtosolve",
+        "https://github.com/runtosolve",
+        "https://engineerwithdata.org"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.runtosolve.com/#website",
+      "url": "https://www.runtosolve.com/",
+      "name": "RunToSolve",
+      "publisher": {
+        "@id": "https://www.runtosolve.com/#org"
+      },
+      "inLanguage": "en"
+    }
+  ]
+}
     </script>
     <script>
       (function () {

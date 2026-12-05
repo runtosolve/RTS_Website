@@ -1,0 +1,26 @@
+# RunToSolve, LLC
+
+> RunToSolve leads engineering advances for government and industry with open-source software, simulation, design and research. Founded in 2019 by Dr. Cristopher D. Moen, Ph.D., P.E., RunToSolve develops structural engineering software, runs high-fidelity nonlinear simulations through failure, automates code-compliant design, and leads sponsored research.
+
+## What we do
+
+- **Software**: web applications, console apps, customized proprietary solutions and validated engineering packages built for large numbers of concurrent users. Many tools are open source at https://github.com/runtosolve.
+- **Simulation**: nonlinear finite element models of steel and concrete that capture the actual failure mechanism (buckling, yielding, fracture, collapse), including geometric imperfections and residual stresses, dynamics, impact and extreme loading. Commercial solvers (Abaqus, LS-DYNA) and our own open-source solvers in Julia: shell finite elements built on Ferrite.jl and LDPM.jl, a Lattice Discrete Particle Model for concrete fracture. Simulation campaigns run on cloud HPC (AWS EC2, Rescale) and are validated against physical tests.
+- **Design**: automated, code-compliant structural design tools for steel and concrete members, systems and loads (AISI S100, AISC 360, ACI, ASCE 7, RMI), optimization, and data-driven design tools.
+- **Research**: sponsored research for government and industry on materials, structural systems and computational methods, shared openly.
+
+## Areas of expertise
+
+Cold-formed steel members and connections; steel storage racks and rack base plates; metal building systems, purlins and standing-seam roofs; steel deck and diaphragms; strap-braced and sheathed walls; trusses; concrete fracture and impact; structural stability and buckling; nonlinear and explicit finite element analysis; engineering data and machine learning.
+
+## Highlights
+
+- [EngineerWithData](https://engineerwithdata.org): open working group, supported by RunToSolve, that collects, curates and freely shares structural test data (CC BY 4.0), including 600+ cold-formed steel column tests, a coupon database, fastener connection tests and measured member imperfections.
+- [Open-source tools on GitHub](https://github.com/runtosolve)
+- [LDPM.jl](https://github.com/runtosolve/LDPM.jl): open-source Lattice Discrete Particle Model for concrete in Julia.
+
+## Contact
+
+- Website: https://www.runtosolve.com
+- Email: contact@runtosolve.com
+- LinkedIn: https://www.linkedin.com/company/runtosolve

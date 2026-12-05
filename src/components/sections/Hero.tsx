@@ -1,3 +1,4 @@
+import { track } from "@vercel/analytics";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Github } from "lucide-react";
 import { LinkButton } from "@/components/ui/Button";
@@ -90,6 +91,7 @@ export function Hero() {
               variant="secondary"
               size="lg"
               aria-label="Explore our tools on GitHub (opens in a new tab)"
+              onClick={() => track("github_click", { from: "hero" })}
             >
               <Github size={20} aria-hidden="true" />
               Explore our tools on GitHub
