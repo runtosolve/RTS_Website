@@ -40,6 +40,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          "Inter Variable",
           "Inter",
           "system-ui",
           "-apple-system",
@@ -49,7 +50,7 @@ export default {
           "Arial",
           "sans-serif",
         ],
-        display: ["Sora", "Inter", "system-ui", "sans-serif"],
+        display: ["Sora Variable", "Sora", "Inter Variable", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 10px 30px -12px rgba(15, 34, 63, 0.25)",

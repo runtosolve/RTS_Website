@@ -1,146 +1,114 @@
 {
   "sims": [
     {
-      "id": "rmi-upright-moment-buckling",
-      "file": "rmi-upright-moment-buckling.json",
-      "title": "Perforated rack upright · local buckling under constant moment",
-      "view": {
-        "az": 250,
-        "elev": 40,
-        "zoom": 1.1,
-        "swing": 25,
-        "x": 0.45,
-        "y": -0.12,
-        "my": -0.62
-      }
-    },
-    {
       "id": "onerack-baseplate-a-n15",
       "file": "onerack-baseplate-a-n15.json",
-      "title": "Rack upright base plate · Type A, 15 kip axial + moment, tall upright",
+      "title": "Rack upright base plate \u00b7 Type A, 15 kip axial + moment, tall upright",
       "view": {
         "az": -144,
         "elev": 24,
         "zoom": 0.9,
         "swing": 20,
         "x": 0.2,
-        "y": -0.08,
-        "my": 0.0
-      }
+        "y": -0.08
+      },
+      "lite": true
     },
     {
       "id": "onerack-baseplate-b-n15",
       "file": "onerack-baseplate-b-n15.json",
-      "title": "Rack upright base plate · Type B, 15 kip axial + moment, tall upright",
+      "title": "Rack upright base plate \u00b7 Type B, 15 kip axial + moment, tall upright",
       "view": {
         "az": -144,
         "elev": 24,
         "zoom": 0.9,
         "swing": 20,
         "x": 0.2,
-        "y": -0.08,
-        "my": 0.0
-      }
+        "y": -0.08
+      },
+      "lite": true
     },
     {
       "id": "onerack-baseplate-c-n15",
       "file": "onerack-baseplate-c-n15.json",
-      "title": "Rack upright base plate · Type C, 15 kip axial + moment, tall upright",
+      "title": "Rack upright base plate \u00b7 Type C, 15 kip axial + moment, tall upright",
       "view": {
         "az": -144,
         "elev": 24,
         "zoom": 0.9,
         "swing": 20,
         "x": 0.2,
-        "y": -0.08,
-        "my": 0.0
-      }
-    },
-    {
-      "id": "rmi-upright-moment-0105",
-      "file": "rmi-upright-moment-0105.json",
-      "title": "Perforated rack upright, 0.105 in · moment to collapse",
-      "view": {
-        "az": 250,
-        "elev": 40,
-        "zoom": 0.9,
-        "swing": 25,
-        "x": 0.12,
-        "y": -0.06,
-        "my": -0.62
-      }
+        "y": -0.08
+      },
+      "lite": true
     },
     {
       "id": "roof-standing-seam-purlin",
       "file": "roof-standing-seam-purlin.json",
-      "title": "Standing-seam metal roof on Z-purlins · pressure to peak",
+      "title": "Standing-seam metal roof on Z-purlins \u00b7 pressure to peak",
       "view": {
         "az": 215,
         "elev": 32,
         "zoom": 0.85,
         "swing": 25,
         "x": 0.2,
-        "y": -0.02,
-        "my": -0.55
+        "y": -0.02
       }
     },
     {
       "id": "strap-braced-wall-lateral",
       "file": "strap-braced-wall-lateral.json",
-      "title": "Strap-braced cold-formed steel wall · lateral load to collapse",
+      "title": "Strap-braced cold-formed steel wall \u00b7 lateral load to collapse",
       "view": {
         "az": 200,
         "elev": 18,
         "zoom": 0.72,
         "swing": 25,
         "x": 0.22,
-        "y": -0.04,
-        "my": -0.45
+        "y": -0.04
       }
     },
     {
       "id": "cfs-truss-gravity-collapse",
       "file": "cfs-truss-gravity-collapse.json",
-      "title": "Cold-formed steel roof truss · gravity load to collapse",
+      "title": "Cold-formed steel roof truss \u00b7 gravity load to collapse",
       "view": {
         "az": 200,
         "elev": 22,
         "zoom": 0.85,
         "swing": 25,
         "x": 0.18,
-        "y": -0.02,
-        "my": -0.55
+        "y": -0.02
       }
     },
     {
       "id": "ldpm-concrete-beam-3pb",
       "file": "ldpm-concrete-beam-3pb.json",
       "engine": "LDPM.jl simulation",
-      "title": "Plain concrete beam · three-point bending to fracture",
+      "title": "Plain concrete beam \u00b7 three-point bending to fracture",
       "view": {
         "az": 205,
         "elev": 20,
         "zoom": 0.74,
         "swing": 25,
         "x": 0.27,
-        "y": -0.04,
-        "my": -0.5
+        "y": -0.04
       }
     },
     {
       "id": "cfs-building-framing",
       "file": "cfs-building-framing.json",
       "engine": "RunToSolve framing model",
-      "title": "Three-story cold-formed steel bearing-wall building · framing",
+      "title": "Three-story cold-formed steel bearing-wall building \u00b7 framing",
       "view": {
         "az": 225,
         "elev": 20,
         "zoom": 1.05,
         "swing": 30,
         "x": 0.47,
-        "y": -0.08,
-        "my": -0.5
-      }
+        "y": -0.08
+      },
+      "lite": true
     }
   ]
 }

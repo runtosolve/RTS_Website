@@ -122,9 +122,33 @@
     }
   }
 
-  .hero-ambient {
-    animation: heroAmbient 22s ease-in-out infinite;
-    will-change: transform, opacity;
+  /* the drifting blurred glows are costly to repaint on phones: animate them on wider screens only */
+  @media (min-width: 768px) {
+    .hero-ambient {
+      animation: heroAmbient 22s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+  }
+
+  @keyframes heroRise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  .hero-rise {
+    animation: heroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  }
+  .hero-rise-2 {
+    animation-delay: 0.13s;
+  }
+  .hero-rise-3 {
+    animation-delay: 0.21s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-rise {
+      animation: none;
+    }
   }
 
   .hero-ambient-delayed {
@@ -133,9 +157,10 @@
 
   /* fade the simulation watermark out where the hero text sits */
   .sim-backdrop-mask {
-    -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 35%, transparent 80%);
-    mask-image: radial-gradient(ellipse 70% 75% at 50% 55%, #000 35%, transparent 80%);
-    opacity: 0.6;
+    /* phones: the model sits in its own band under the hero text */
+    -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 55%, transparent 100%);
+    opacity: 0.9;
   }
   @media (min-width: 768px) {
     .sim-backdrop-mask {

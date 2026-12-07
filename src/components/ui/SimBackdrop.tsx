@@ -13,11 +13,11 @@ import { classNames } from "@/lib/classNames";
 
 /**
  * camera: az = start azimuth (deg), elev (deg), zoom, swing = ± degrees the camera rocks (≥ 180: full turns);
- * x, y = model centre on wide screens and my = on phones, in canvas units (−1…1, y up)
+ * x, y = model centre on wide screens and my = height in the phone band below the text, in canvas units (−1…1, y up)
  */
 type View = { az: number; elev: number; zoom: number; swing: number; x: number; y: number; my: number };
-type ManifestEntry = { id: string; file: string; title: string; engine?: string; view?: Partial<View> };
-const DEFAULT_VIEW: View = { az: 35, elev: 22, zoom: 1, swing: 360, x: 0.42, y: -0.02, my: 0.05 };
+type ManifestEntry = { id: string; file: string; title: string; engine?: string; lite?: boolean; view?: Partial<View> };
+const DEFAULT_VIEW: View = { az: 35, elev: 22, zoom: 1, swing: 360, x: 0.42, y: -0.02, my: 0 };
 type Manifest = { sims: ManifestEntry[] };
 
 type Series = { x: number[]; y: number[]; color: string; width?: number; opacity?: number; label?: string; static?: boolean };
@@ -97,12 +97,16 @@ function b64(s: string): ArrayBuffer {
   return out.buffer;
 }
 
+const isPhone = () => window.matchMedia("(max-width: 767px)").matches;
+
 async function loadSim(): Promise<Sim | null> {
   const m: Manifest = await fetch(`${BASE}sims/manifest.json`).then((r) => r.json());
   if (!m.sims?.length) return null;
   const want = new URLSearchParams(window.location.search).get("sim");
-  // a different simulation on every visit (?sim=<id> forces one)
-  const entry = m.sims.find((s) => s.id === want) ?? m.sims[Math.floor(Math.random() * m.sims.length)];
+  // a different simulation on every visit (?sim=<id> forces one); phones pick from the light files only
+  const lite = m.sims.filter((s) => s.lite);
+  const pool = isPhone() && lite.length ? lite : m.sims;
+  const entry = m.sims.find((s) => s.id === want) ?? pool[Math.floor(Math.random() * pool.length)];
   const f: SimFile = await fetch(`${BASE}sims/${entry.file}`).then((r) => r.json());
   const ix = (s?: string): Index => (!s ? new Uint16Array(0) : f.idx === 16 ? new Uint16Array(b64(s)) : new Uint32Array(b64(s)));
   // ?az=&elev=&zoom=&swing= override the manifest (for choosing a view)
@@ -317,7 +321,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       const elev = el0 * deg;
 
       const fit = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, isPhone() ? 1.5 : 2);
         const w = canvas.clientWidth, h = canvas.clientHeight;
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
@@ -382,7 +386,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         const R = [...right, ...cup, ...eye];
 
         const { aspect, wide } = fit();
-        const scale = (zoom * (wide ? 0.95 : 0.75)) / (0.62 * sim.size);
+        const scale = (zoom * (wide ? 0.95 : 1.25)) / (0.62 * sim.size);
         const view: [number, number, number, number] = [scale, aspect, wide ? vx : 0, wide ? vy : my];
         const setCommon = (u: ReturnType<typeof uni>) => {
           gl.uniformMatrix3fv(u.R, false, R);
@@ -451,8 +455,14 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         gl.depthMask(true);
       };
 
+      // phones: 30 frames a second is plenty for a slow backdrop and halves the work
+      let last = 0;
       const loop = (now: number) => {
-        if (visible && !document.hidden) draw(now);
+        const minGap = isPhone() ? 32 : 0;
+        if (visible && !document.hidden && now - last >= minGap) {
+          last = now;
+          draw(now);
+        }
         raf = requestAnimationFrame(loop);
       };
       if (animate) raf = requestAnimationFrame(loop);
@@ -474,7 +484,9 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
     // load after the page has painted so the backdrop never delays the hero text
     const ric = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback?.bind(window);
     const idle = (cb: () => void) => (ric ? ric(cb, { timeout: 1500 }) : setTimeout(cb, 300));
-    idle(() => {
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData) return;
+    const go = () => idle(() => {
       loadSim()
         .then((sim) => {
           if (disposed || !sim) return;
@@ -487,6 +499,9 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         })
         .catch(() => {});
     });
+    // phones: wait for the page itself to finish loading before fetching the model
+    if (!isPhone() || document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
 
     return () => {
       disposed = true;
@@ -498,7 +513,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
     <div
       aria-hidden="true"
       className={classNames(
-        "pointer-events-none absolute inset-0 transition-opacity duration-[1500ms] ease-out",
+        "pointer-events-none absolute transition-opacity duration-[1500ms] ease-out",
         ready ? "opacity-100" : "opacity-0",
         className
       )}

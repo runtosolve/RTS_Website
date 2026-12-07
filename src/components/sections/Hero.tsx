@@ -1,25 +1,11 @@
 import { track } from "@vercel/analytics";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ArrowRight, Github } from "lucide-react";
 import { LinkButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { hero } from "@/data/site";
 import { classNames } from "@/lib/classNames";
 import { SimBackdrop } from "@/components/ui/SimBackdrop";
-
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 22 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
 
 function HeroAmbientBackdrop({ animate }: { animate: boolean }) {
   return (
@@ -57,33 +43,29 @@ export function Hero() {
       aria-label="Introduction"
     >
       <HeroAmbientBackdrop animate={!reduceMotion} />
-      <SimBackdrop animate={!reduceMotion} className="z-[1]" />
+      <SimBackdrop animate={!reduceMotion} className="z-[1] inset-x-0 bottom-0 h-[16rem] md:inset-0 md:h-auto" />
 
-      <Container className="relative z-10 w-full pt-[var(--header-offset)] pb-16 sm:pb-20">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="visible"
+      <Container className="relative z-10 w-full pt-[var(--header-offset)] pb-[17rem] md:pb-20">
+        {/* CSS entrance (not framer-motion) so the prerendered headline paints before the JavaScript arrives */}
+        <div
           className="max-w-[calc(60rem+10px)] xl:max-w-[calc(68rem+10px)]"
         >
-          <motion.h1
-            variants={item}
-            className="max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.65rem] xl:text-[4rem]"
+          <h1
+            className="hero-rise max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.65rem] xl:text-[4rem]"
           >
             <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400">
               Engineering insight
             </span>{" "}
             to perform and grow
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={item}
-            className="mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl"
+          <p
+            className="hero-rise hero-rise-2 mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl"
           >
             {hero.subtitle}
-          </motion.p>
+          </p>
 
-          <motion.div variants={item} className="mt-8">
+          <div className="hero-rise hero-rise-3 mt-8">
             <LinkButton
               href="https://github.com/runtosolve"
               target="_blank"
@@ -97,8 +79,8 @@ export function Hero() {
               Explore our tools on GitHub
               <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-0.5" />
             </LinkButton>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </Container>
     </section>
   );
