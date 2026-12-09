@@ -19,14 +19,20 @@ export function Highlight() {
   return (
     <Section id="highlight" eyebrow="Highlight">
       <Reveal>
-        <Card interactive={false} className="!p-0">
-          <div className="grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <Card className="!p-0 hover:!border-accent-500/40">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-500/0 via-transparent to-accent-500/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:from-brand-500/[0.05] group-hover:to-accent-500/[0.08]"
+          />
+          <div className="relative grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
             <div>
               <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-500/10 text-brand-600">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-500/10 text-brand-600 transition-colors duration-300 group-hover:bg-accent-500/15 group-hover:text-accent-600 dark:text-brand-300 dark:group-hover:text-accent-300">
                   <Database size={24} aria-hidden="true" />
                 </span>
-                <h2 className="font-display text-2xl font-bold text-heading sm:text-3xl">EngineerWithData</h2>
+                <h2 className="font-display text-2xl font-bold text-heading transition-colors duration-300 group-hover:text-brand-600 sm:text-3xl dark:group-hover:text-brand-200">
+                  EngineerWithData
+                </h2>
               </div>
               <p className="mt-5 text-lg leading-relaxed text-body">
                 Open data for structural engineering. RunToSolve supports EngineerWithData, an open working group of
@@ -48,6 +54,7 @@ export function Highlight() {
                 </LinkButton>
               </div>
             </div>
+
             <div className="rounded-2xl border border-line bg-surface/60 p-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Open databases (CC BY 4.0)</p>
               <ul className="mt-4 space-y-2.5">

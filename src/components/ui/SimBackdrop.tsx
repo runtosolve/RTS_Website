@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { track } from "@vercel/analytics";
 import { classNames } from "@/lib/classNames";
 
@@ -90,6 +90,9 @@ type Sim = {
 
 const BASE = import.meta.env.BASE_URL;
 
+const WIDE_ASPECT = 1.15;
+type SimLayout = "tall" | "wide";
+
 function b64(s: string): ArrayBuffer {
   const bin = atob(s);
   const out = new Uint8Array(bin.length);
@@ -98,6 +101,26 @@ function b64(s: string): ArrayBuffer {
 }
 
 const isPhone = () => window.matchMedia("(max-width: 767px)").matches;
+
+function modelAspect(sim: Pick<Sim, "x" | "nn" | "up">): number {
+  const { x, nn, up } = sim;
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < nn; i++) {
+    const j = i * 3;
+    for (let k = 0; k < 3; k++) {
+      const v = x[j + k];
+      if (v < min[k]) min[k] = v;
+      if (v > max[k]) max[k] = v;
+    }
+  }
+  const ext = [0, 1, 2].map((k) => max[k] - min[k]);
+  const upAbs = [Math.abs(up[0]), Math.abs(up[1]), Math.abs(up[2])];
+  const upAxis = upAbs[0] >= upAbs[1] && upAbs[0] >= upAbs[2] ? 0 : upAbs[1] >= upAbs[2] ? 1 : 2;
+  const height = Math.max(ext[upAxis], 1e-6);
+  const width = Math.max(...ext.filter((_, i) => i !== upAxis), 1e-6);
+  return width / height;
+}
 
 async function loadSim(): Promise<Sim | null> {
   const m: Manifest = await fetch(`${BASE}sims/manifest.json`).then((r) => r.json());
@@ -221,6 +244,9 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
   const [engine, setEngine] = useState("Ferrite.jl simulation");
   const [ready, setReady] = useState(false);
   const [charts, setCharts] = useState<ChartData[]>([]);
+  const [layout, setLayout] = useState<SimLayout>("tall");
+  const [shape, setShape] = useState(1.6);
+  const stageRef = useRef<HTMLDivElement>(null);
   const chartUpdate = useRef<ChartUpdate | null>(null);
   const [hasLoads, setHasLoads] = useState(false);
 
@@ -317,8 +343,81 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       const a0 = norm(Math.abs(up[0]) < 0.9 ? cross(up, [1, 0, 0]) : cross(up, [0, 1, 0]));
       const b0 = cross(up, a0);
       const deg = Math.PI / 180;
-      const { az: az0, elev: el0, zoom, swing, x: vx, y: vy, my } = sim.view;
+      const { az: az0, elev: el0, swing } = sim.view;
       const elev = el0 * deg;
+
+      const fitBox = (() => {
+        const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        const grow = (px: number, py: number, pz: number) => {
+          if (px < lo[0]) lo[0] = px;
+          if (py < lo[1]) lo[1] = py;
+          if (pz < lo[2]) lo[2] = pz;
+          if (px > hi[0]) hi[0] = px;
+          if (py > hi[1]) hi[1] = py;
+          if (pz > hi[2]) hi[2] = pz;
+        };
+        const k = amp / 127;
+        const frames = new Set<number>([0, nf - 1]);
+        for (let s = 1; s < 8; s++) frames.add(Math.round(((nf - 1) * s) / 8));
+        for (let i = 0; i < nn; i++) {
+          const j = i * 3;
+          grow(x[j], x[j + 1], x[j + 2]);
+        }
+        for (const fr of frames) {
+          const o = fr * nn * 3;
+          for (let i = 0; i < nn; i++) {
+            const j = i * 3;
+            grow(x[j] + k * disp[o + j], x[j + 1] + k * disp[o + j + 1], x[j + 2] + k * disp[o + j + 2]);
+          }
+        }
+        const bodyLo = [...lo], bodyHi = [...hi];
+        for (const l of sim.lines) {
+          for (let f = 0; f < l.nfo; f++)
+            for (let i = 0; i < l.npts; i++) {
+              const n = l.anchor[i] * 3, o = (f * l.npts + i) * 3;
+              grow(x[n] + l.off[o], x[n + 1] + l.off[o + 1], x[n + 2] + l.off[o + 2]);
+            }
+        }
+        const c = sim.center;
+        const boxCorners = (l: number[], h: number[]) => {
+          const out: number[][] = [];
+          for (const a of [l[0], h[0]]) for (const b of [l[1], h[1]]) for (const d of [l[2], h[2]]) out.push([a - c[0], b - c[1], d - c[2]]);
+          return out;
+        };
+        const corners = boxCorners(lo, hi);
+        const bodyCorners = boxCorners(bodyLo, bodyHi);
+        const full = swing >= 180;
+        const steps = full ? 48 : 16;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, b0y = Infinity, b1y = -Infinity;
+        for (let s = 0; s <= steps; s++) {
+          const az = full ? (2 * Math.PI * s) / steps : az0 * deg + swing * deg * (-1 + (2 * s) / steps);
+          const ce = Math.cos(elev), se = Math.sin(elev);
+          const eye = [0, 1, 2].map((m) => ce * (Math.cos(az) * a0[m] + Math.sin(az) * b0[m]) + se * up[m]);
+          const right = norm(cross(up, eye));
+          const cup = cross(eye, right);
+          for (const p of corners) {
+            const px = p[0] * right[0] + p[1] * right[1] + p[2] * right[2];
+            const py = p[0] * cup[0] + p[1] * cup[1] + p[2] * cup[2];
+            if (px < x0) x0 = px;
+            if (px > x1) x1 = px;
+            if (py < y0) y0 = py;
+            if (py > y1) y1 = py;
+          }
+          for (const p of bodyCorners) {
+            const py = p[0] * cup[0] + p[1] * cup[1] + p[2] * cup[2];
+            if (py < b0y) b0y = py;
+            if (py > b1y) b1y = py;
+          }
+        }
+        return {
+          cx: (x0 + x1) / 2,
+          cy: (y0 + y1) / 2,
+          hw: Math.max((x1 - x0) / 2, 1e-6),
+          hh: Math.max((y1 - y0) / 2, 1e-6),
+          bodyCy: (b0y + b1y) / 2,
+        };
+      })();
+      setShape(fitBox.hw / fitBox.hh);
 
       const fit = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, isPhone() ? 1.5 : 2);
@@ -328,7 +427,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
           canvas.height = Math.round(h * dpr);
         }
         gl.viewport(0, 0, canvas.width, canvas.height);
-        return { aspect: w / Math.max(h, 1), wide: w >= 768 };
+        return { aspect: w / Math.max(h, 1) };
       };
 
       const isDark = () => document.documentElement.classList.contains("dark");
@@ -337,6 +436,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
       io.observe(canvas);
 
       const t0 = performance.now();
+      let lastDy = NaN;
       const draw = (now: number) => {
         const t = animate ? (now - t0) / 1000 : LOAD_PERIOD * 0.8;
         // load forward through the steps (never backwards along a softening branch), hold, then ease back to zero
@@ -385,9 +485,15 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         const cup = cross(eye, right);
         const R = [...right, ...cup, ...eye];
 
-        const { aspect, wide } = fit();
-        const scale = (zoom * (wide ? 0.95 : 1.25)) / (0.62 * sim.size);
-        const view: [number, number, number, number] = [scale, aspect, wide ? vx : 0, wide ? vy : my];
+        const { aspect } = fit();
+        const fill = 0.98;
+        const scale = Math.min((fill * aspect) / fitBox.hw, fill / fitBox.hh);
+        const view: [number, number, number, number] = [scale, aspect, (-fitBox.cx * scale) / aspect, -fitBox.cy * scale];
+        const dy = Math.round((fitBox.cy - fitBox.bodyCy) * scale * (canvas.clientHeight / 2));
+        if (dy !== lastDy) {
+          lastDy = dy;
+          stageRef.current?.style.setProperty("--body-dy", `${dy}px`);
+        }
         const setCommon = (u: ReturnType<typeof uni>) => {
           gl.uniformMatrix3fv(u.R, false, R);
           gl.uniform3fv(u.c, sim.center);
@@ -494,6 +600,7 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
           setEngine(sim.engine);
           track("sim_view", { sim: sim.id });
           setCharts(sim.charts);
+          setLayout(modelAspect(sim) >= WIDE_ASPECT ? "wide" : "tall");
           setHasLoads(!!sim.loads);
           start(sim);
         })
@@ -509,19 +616,70 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
     };
   }, [animate]);
 
+  const hasCharts = charts.length > 0;
+  const stacked = layout === "wide" || !hasCharts;
+
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+  const vars = {
+    "--ar": clamp(shape, 1.2, hasCharts ? 2.2 : 2),
+    "--ar-lg": clamp(shape, 1.2, hasCharts ? 3.4 : 2.4),
+    "--basis": `${Math.round(clamp(30 + shape * 24, 36, 52))}%`,
+  } as CSSProperties;
+
   return (
     <div
+      ref={stageRef}
       aria-hidden="true"
+      style={vars}
       className={classNames(
-        "pointer-events-none absolute transition-opacity duration-[1500ms] ease-out",
+        "sim-stage pointer-events-none relative flex flex-col transition-opacity duration-[1500ms] ease-out lg:justify-center",
         ready ? "opacity-100" : "opacity-0",
+        layout === "wide" && hasCharts && "lg:pl-8 xl:pl-14 2xl:pl-20",
         className
       )}
+      data-layout={layout}
     >
-      <canvas ref={canvasRef} className="sim-backdrop-mask h-full w-full" />
-      {charts.length > 0 && <SimCharts charts={charts} loads={hasLoads} register={(fn) => (chartUpdate.current = fn)} />}
+      <div
+        className={classNames(
+          "sim-stage-frame relative flex min-h-0 flex-1 gap-4 sm:gap-5 lg:flex-none",
+          layout === "wide" && hasCharts ? "lg:gap-2" : "lg:gap-6",
+          stacked ? "flex-col" : "flex-col sm:flex-row sm:items-stretch sm:justify-center sm:pb-10"
+        )}
+      >
+        <div
+          className={classNames(
+            "sim-canvas-cell relative min-h-0 min-w-0",
+            stacked
+              ? "min-h-[9rem] w-full flex-none [aspect-ratio:var(--ar)] md:[aspect-ratio:var(--ar-lg)] " +
+                  (hasCharts ? "max-h-[22rem] lg:max-h-[min(23rem,46vh)]" : "max-h-[26rem] lg:max-h-[min(34rem,62vh)]")
+              : "aspect-[3/4] min-h-[14rem] max-h-[22rem] flex-none sm:aspect-auto sm:max-h-none sm:min-h-[18rem] sm:min-w-[11rem] sm:basis-[var(--basis)] " +
+                  (shape < 0.6
+                    ? "sm:min-h-[22rem] lg:min-h-[27rem] xl:min-h-[32rem] 2xl:min-h-[36rem]"
+                    : "lg:min-h-[22rem] xl:min-h-[26rem] 2xl:min-h-[29rem]")
+          )}
+        >
+          <canvas ref={canvasRef} className="sim-canvas absolute inset-0 h-full w-full" />
+        </div>
+
+        {hasCharts && (
+          <SimCharts
+            layout={layout}
+            charts={charts}
+            loads={hasLoads}
+            register={(fn) => {
+              chartUpdate.current = fn;
+            }}
+          />
+        )}
+      </div>
+
       {title && (
-        <div className="absolute bottom-4 right-5 hidden text-[11px] tracking-wide text-muted/70 md:block">
+        <div
+          className={classNames(
+            "mt-2 truncate px-1 text-[10px] tracking-wide text-muted/75 sm:text-[11px] md:mt-2.5",
+            layout === "wide" && hasCharts && "text-center"
+          )}
+        >
           {engine} · {title}
         </div>
       )}
@@ -531,7 +689,12 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
 
 // ---- charts that follow the animation (load–deformation, anchor law, …) --------------------------------------
 
-const CW = 250, CH = 132, ML = 40, MR = 8, MT = 6, MB = 26;
+const ML = 44, MR = 12, MT = 8, MB = 28;
+
+function chartSize(layout: SimLayout, count: number): { cw: number; ch: number } {
+  if (layout === "tall") return { cw: count > 1 ? 340 : 300, ch: count > 1 ? 148 : 190 };
+  return { cw: count > 1 ? 340 : 420, ch: count > 1 ? 150 : 168 };
+}
 
 function niceTicks(lo: number, hi: number, n = 3): number[] {
   const span = hi - lo || 1;
@@ -557,10 +720,21 @@ function tracePath(x: number[], y: number[], st: number, sx: (v: number) => numb
   return { d: d + `L${sx(xe).toFixed(1)},${sy(ye).toFixed(1)}`, xe, ye };
 }
 
-function SimCharts({ charts, loads, register }: { charts: ChartData[]; loads: boolean; register: (fn: ChartUpdate) => void }) {
+function SimCharts({
+  layout,
+  charts,
+  loads,
+  register,
+}: {
+  layout: SimLayout;
+  charts: ChartData[];
+  loads: boolean;
+  register: (fn: ChartUpdate) => void;
+}) {
   const traceRefs = useRef<(SVGPathElement | null)[][]>([]);
   const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
   const loadRef = useRef<HTMLDivElement | null>(null);
+  const { cw: CW, ch: CH } = chartSize(layout, charts.length);
 
   const scales = charts.map((c) => {
     const all = [{ x: c.x, y: c.y }, ...(c.series ?? [])];
@@ -600,64 +774,130 @@ function SimCharts({ charts, loads, register }: { charts: ChartData[]; loads: bo
   });
 
   return (
-    <div className="absolute right-[3%] top-1/2 hidden -translate-y-[42%] flex-col gap-3 lg:flex">
+    <div
+      className={classNames(
+        "sim-charts flex min-h-0 min-w-0",
+        layout === "wide"
+          ? classNames(
+              "w-full shrink-0 justify-center gap-3",
+              charts.length > 1 ? "flex-col sm:flex-row" : "flex-col items-stretch sm:items-center"
+            )
+          : "w-full flex-1 flex-col justify-center gap-2.5 sm:w-auto sm:min-w-0 sm:max-w-[26rem] sm:gap-3 sm:[transform:translateY(var(--body-dy,0px))]"
+      )}
+    >
       {loads && (
         <div
           ref={loadRef}
-          className="rounded-xl border border-line/70 bg-white/60 px-3 py-1.5 text-[11px] tabular-nums text-heading/80 shadow-soft backdrop-blur-sm"
+          className="rounded-xl border border-line/70 bg-white/70 px-3 py-1.5 text-[10px] tabular-nums text-heading/80 shadow-soft backdrop-blur-sm sm:text-[11px] dark:bg-card/70"
         />
       )}
-      {charts.map((c, k) => {
-        const { sx, sy, xt, yt } = scales[k];
-        const path = (s: { x: number[]; y: number[] }) => s.x.map((x, j) => `${j ? "L" : "M"}${sx(x).toFixed(1)},${sy(s.y[j]).toFixed(1)}`).join("");
-        const legend = (c.series ?? []).filter((s) => s.label);
-        return (
-          <figure key={c.title} className="rounded-xl border border-line/70 bg-white/60 px-3 pb-1 pt-2 shadow-soft backdrop-blur-sm">
-            <figcaption className="px-1 text-[11px] font-semibold text-heading/80">{c.title}</figcaption>
-            <svg width={CW} height={CH} viewBox={`0 0 ${CW} ${CH}`} className="block overflow-visible text-muted">
-              {yt.map((v) => (
-                <g key={`y${v}`}>
-                  <line x1={ML} x2={CW - MR} y1={sy(v)} y2={sy(v)} stroke="currentColor" strokeOpacity={0.15} />
-                  <text x={ML - 5} y={sy(v) + 3} textAnchor="end" fontSize={9} fill="currentColor">{fmtTick(v)}</text>
-                </g>
-              ))}
-              {xt.map((v) => (
-                <text key={`x${v}`} x={sx(v)} y={CH - MB + 12} textAnchor="middle" fontSize={9} fill="currentColor">{fmtTick(v)}</text>
-              ))}
-              <line x1={ML} x2={ML} y1={MT} y2={CH - MB} stroke="currentColor" strokeOpacity={0.4} />
-              <line x1={ML} x2={CW - MR} y1={CH - MB} y2={CH - MB} stroke="currentColor" strokeOpacity={0.4} />
-              <text x={(ML + CW - MR) / 2} y={CH - 3} textAnchor="middle" fontSize={9.5} fill="currentColor">{c.xlabel}</text>
-              <text transform={`translate(10 ${(MT + CH - MB) / 2}) rotate(-90)`} textAnchor="middle" fontSize={9.5} fill="currentColor">{c.ylabel}</text>
-              {(c.series ?? []).filter((s) => s.static).map((s, j) => (
-                <path key={`s${j}`} d={path(s)} fill="none" stroke={s.color} strokeOpacity={s.opacity ?? 1} strokeWidth={s.width ?? 1.5} strokeLinejoin="round" strokeLinecap="round" />
-              ))}
-              {traced(c).map((s, j) => (
-                <g key={`t${j}`}>
-                  <path d={path(s)} fill="none" stroke={s.color} strokeOpacity={0.18} strokeWidth={1.5} />
-                  <path
-                    ref={(el) => ((traceRefs.current[k] ??= [])[j] = el)}
-                    fill="none"
-                    stroke={s.color}
-                    strokeWidth={s.width ?? 2}
-                    strokeLinejoin="round"
-                  />
-                </g>
-              ))}
-              {legend.length > 0 && (
-                <g transform={`translate(${CW - MR - 74} ${CH - MB - 8 - 11 * legend.length})`}>
-                  {legend.map((s, j) => (
-                    <g key={s.label} transform={`translate(0 ${11 * j})`}>
-                      <line x1={0} x2={14} y1={4} y2={4} stroke={s.color} strokeOpacity={s.opacity ?? 1} strokeWidth={Math.min(s.width ?? 2, 4)} />
-                      <text x={18} y={7} fontSize={9} fill="currentColor">{s.label}</text>
-                    </g>
-                  ))}
-                </g>
+      <div
+        className={classNames(
+          "flex min-w-0 gap-3",
+          layout === "wide" && charts.length > 1 ? "flex-col sm:flex-row sm:items-stretch" : "flex-col",
+          layout === "wide" && charts.length === 1 && "mx-auto w-full max-w-[30rem] lg:max-w-[28rem] xl:max-w-[32rem]"
+        )}
+      >
+        {charts.map((c, k) => {
+          const { sx, sy, xt, yt } = scales[k];
+          const path = (s: { x: number[]; y: number[] }) =>
+            s.x.map((x, j) => `${j ? "L" : "M"}${sx(x).toFixed(1)},${sy(s.y[j]).toFixed(1)}`).join("");
+          const legend = (c.series ?? []).filter((s) => s.label);
+          return (
+            <figure
+              key={c.title}
+              className={classNames(
+                "min-w-0 rounded-xl border border-line/70 bg-white/75 px-2.5 pb-1 pt-2 shadow-soft backdrop-blur-sm dark:bg-card/75 sm:px-3",
+                layout === "wide" && charts.length > 1 ? "flex-1" : "w-full"
               )}
-              <circle ref={(el) => (dotRefs.current[k] = el)} r={4} fill="#f97316" stroke="white" strokeWidth={1.5} />
-            </svg>
-          </figure>
-        );
-      })}
+            >
+              <figcaption className="px-1 text-[11px] font-semibold leading-tight text-heading/85 sm:text-xs">
+                {c.title}
+              </figcaption>
+              <svg
+                viewBox={`0 0 ${CW} ${CH}`}
+                className="mt-0.5 block h-auto w-full overflow-visible text-muted"
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+              >
+                {yt.map((v) => (
+                  <g key={`y${v}`}>
+                    <line x1={ML} x2={CW - MR} y1={sy(v)} y2={sy(v)} stroke="currentColor" strokeOpacity={0.15} />
+                    <text x={ML - 5} y={sy(v) + 3} textAnchor="end" fontSize={10} fill="currentColor">
+                      {fmtTick(v)}
+                    </text>
+                  </g>
+                ))}
+                {xt.map((v) => (
+                  <text key={`x${v}`} x={sx(v)} y={CH - MB + 13} textAnchor="middle" fontSize={10} fill="currentColor">
+                    {fmtTick(v)}
+                  </text>
+                ))}
+                <line x1={ML} x2={ML} y1={MT} y2={CH - MB} stroke="currentColor" strokeOpacity={0.4} />
+                <line x1={ML} x2={CW - MR} y1={CH - MB} y2={CH - MB} stroke="currentColor" strokeOpacity={0.4} />
+                <text x={(ML + CW - MR) / 2} y={CH - 2} textAnchor="middle" fontSize={10.5} fill="currentColor">
+                  {c.xlabel}
+                </text>
+                <text
+                  transform={`translate(11 ${(MT + CH - MB) / 2}) rotate(-90)`}
+                  textAnchor="middle"
+                  fontSize={10.5}
+                  fill="currentColor"
+                >
+                  {c.ylabel}
+                </text>
+                {(c.series ?? [])
+                  .filter((s) => s.static)
+                  .map((s, j) => (
+                    <path
+                      key={`s${j}`}
+                      d={path(s)}
+                      fill="none"
+                      stroke={s.color}
+                      strokeOpacity={s.opacity ?? 1}
+                      strokeWidth={s.width ?? 1.5}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
+                  ))}
+                {traced(c).map((s, j) => (
+                  <g key={`t${j}`}>
+                    <path d={path(s)} fill="none" stroke={s.color} strokeOpacity={0.18} strokeWidth={1.5} />
+                    <path
+                      ref={(el) => ((traceRefs.current[k] ??= [])[j] = el)}
+                      fill="none"
+                      stroke={s.color}
+                      strokeWidth={s.width ?? 2.25}
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                ))}
+                {legend.length > 0 && (
+                  <g transform={`translate(${CW - MR - 86} ${CH - MB - 10 - 12 * legend.length})`}>
+                    {legend.map((s, j) => (
+                      <g key={s.label} transform={`translate(0 ${12 * j})`}>
+                        <line
+                          x1={0}
+                          x2={16}
+                          y1={4}
+                          y2={4}
+                          stroke={s.color}
+                          strokeOpacity={s.opacity ?? 1}
+                          strokeWidth={Math.min(s.width ?? 2, 4)}
+                        />
+                        <text x={20} y={7} fontSize={10} fill="currentColor">
+                          {s.label}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                )}
+                <circle ref={(el) => (dotRefs.current[k] = el)} r={4.5} fill="#f97316" stroke="white" strokeWidth={1.5} />
+              </svg>
+            </figure>
+          );
+        })}
+      </div>
     </div>
   );
 }

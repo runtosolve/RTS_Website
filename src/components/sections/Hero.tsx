@@ -33,6 +33,9 @@ function HeroAmbientBackdrop({ animate }: { animate: boolean }) {
   );
 }
 
+const HERO_BOX =
+  "lg:min-h-[calc(72vh-var(--header-offset)-5rem)] lg:supports-[height:100svh]:min-h-[calc(72svh-var(--header-offset)-5rem)]";
+
 export function Hero() {
   const reduceMotion = useReducedMotion();
 
@@ -43,43 +46,43 @@ export function Hero() {
       aria-label="Introduction"
     >
       <HeroAmbientBackdrop animate={!reduceMotion} />
-      <SimBackdrop animate={!reduceMotion} className="z-[1] inset-x-0 bottom-0 h-[16rem] md:inset-0 md:h-auto" />
 
-      <Container className="relative z-10 w-full pt-[var(--header-offset)] pb-[17rem] md:pb-20">
-        {/* CSS entrance (not framer-motion) so the prerendered headline paints before the JavaScript arrives */}
-        <div
-          className="max-w-[calc(60rem+10px)] xl:max-w-[calc(68rem+10px)]"
-        >
-          <h1
-            className="hero-rise max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.65rem] xl:text-[4rem]"
-          >
-            <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400">
-              Engineering insight
-            </span>{" "}
-            to perform and grow
-          </h1>
+      <Container className="relative z-10 w-full pt-[var(--header-offset)] pb-10 md:pb-16 lg:pb-20">
+        {/* below lg: text, then the animation; lg+: text column = headline width, the animation takes all the rest */}
+        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[max-content_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
+          {/* CSS entrance (not framer-motion) so the prerendered headline paints before the JavaScript arrives.
+              On lg+ the text sits in a box as tall as the hero's minimum height, centred in it, so it stays at its
+              original height whatever the animation's height is. */}
+          <div className={classNames("relative z-10 max-w-2xl lg:flex lg:max-w-none lg:flex-col lg:justify-center", HERO_BOX)}>
+            <h1 className="hero-rise max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.1rem] xl:text-[3.65rem] 2xl:text-[4rem]">
+              <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400 lg:block">
+                Engineering insight
+              </span>{" "}
+              <span className="lg:block">to perform and grow</span>
+            </h1>
 
-          <p
-            className="hero-rise hero-rise-2 mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl"
-          >
-            {hero.subtitle}
-          </p>
+            <p className="hero-rise hero-rise-2 mt-6 max-w-2xl text-lg leading-relaxed text-body sm:text-xl lg:w-0 lg:min-w-full">
+              {hero.subtitle}
+            </p>
 
-          <div className="hero-rise hero-rise-3 mt-8">
-            <LinkButton
-              href="https://github.com/runtosolve"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-              size="lg"
-              aria-label="Explore our tools on GitHub (opens in a new tab)"
-              onClick={() => track("github_click", { from: "hero" })}
-            >
-              <Github size={20} aria-hidden="true" />
-              Explore our tools on GitHub
-              <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-0.5" />
-            </LinkButton>
+            <div className="hero-rise hero-rise-3 mt-8">
+              <LinkButton
+                href="https://github.com/runtosolve"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                size="lg"
+                aria-label="Explore our tools on GitHub (opens in a new tab)"
+                onClick={() => track("github_click", { from: "hero" })}
+              >
+                <Github size={20} aria-hidden="true" />
+                Explore our tools on GitHub
+                <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/btn:translate-x-0.5" />
+              </LinkButton>
+            </div>
           </div>
+
+          <SimBackdrop animate={!reduceMotion} className={classNames("sim-bleed hero-rise hero-rise-2 w-full lg:w-auto", HERO_BOX)} />
         </div>
       </Container>
     </section>

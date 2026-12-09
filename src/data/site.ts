@@ -48,6 +48,7 @@ type NewsItem = {
   title: string;
   description: string;
   meta: string[];
+  video?: { id: string; url: string; cta: string; host: string };
 };
 
 type SocialLink = {
@@ -471,6 +472,12 @@ export const news: NewsItem[] = [
     description:
       "RunToSolve founder Dr. Cristopher D. Moen shares insights on cold-formed steel engineering, software automation, and the future of digital design tools in a podcast hosted by Scottsdale Construction Systems.",
     meta: ["Podcast Feature", "CFS Innovation", "Digital Tools"],
+    video: {
+      id: "gODBiMSqI-I",
+      url: "https://youtu.be/gODBiMSqI-I",
+      cta: "Play the podcast",
+      host: "Hosted by Scottsdale Construction Systems",
+    },
   },
   {
     tag: "Award",

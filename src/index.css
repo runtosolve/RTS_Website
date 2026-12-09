@@ -155,18 +155,27 @@
     animation-delay: -11s;
   }
 
-  /* fade the simulation watermark out where the hero text sits */
-  .sim-backdrop-mask {
-    /* phones: the model sits in its own band under the hero text */
-    -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 55%, transparent 100%);
-    mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, #000 55%, transparent 100%);
-    opacity: 0.9;
+  .sim-stage {
+    min-width: 0;
   }
-  @media (min-width: 768px) {
-    .sim-backdrop-mask {
-      -webkit-mask-image: linear-gradient(to right, transparent 22%, #000 58%);
-      mask-image: linear-gradient(to right, transparent 22%, #000 58%);
-      opacity: 1;
+
+  .sim-canvas {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    .sim-bleed {
+      margin-right: calc(-1 * (max(0px, (100vw - 1400px) / 2) + 1.25rem));
+    }
+  }
+  @media (min-width: 1280px) {
+    .sim-bleed {
+      margin-right: calc(-1 * (max(0px, (100vw - 1400px) / 2) + 2.25rem));
+    }
+  }
+  @media (min-width: 1536px) {
+    .sim-bleed {
+      margin-right: calc(-1 * (max(0px, (100vw - 1400px) / 2) + 3.75rem));
     }
   }
 
