@@ -12,7 +12,7 @@ function HeroAmbientBackdrop({ animate }: { animate: boolean }) {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
       <div
         className={classNames(
-          "absolute -left-24 top-[-10%] h-[28rem] w-[28rem] rounded-full bg-brand-900/10 blur-[110px] dark:bg-brand-400/20",
+          "absolute -left-24 -top-20 h-[28rem] lg:top-[-10%] w-[28rem] rounded-full bg-brand-900/10 blur-[110px] dark:bg-brand-400/20",
           animate && "hero-ambient"
         )}
       />
@@ -24,7 +24,7 @@ function HeroAmbientBackdrop({ animate }: { animate: boolean }) {
       />
       <div
         className={classNames(
-          "absolute bottom-[-12%] left-1/3 h-[22rem] w-[40rem] rounded-full bg-brand-400/15 blur-[130px] dark:bg-brand-400/25",
+          "absolute top-[44rem] left-1/3 lg:bottom-[-12%] lg:top-auto h-[22rem] w-[40rem] rounded-full bg-brand-400/15 blur-[130px] dark:bg-brand-400/25",
           animate && "hero-ambient"
         )}
       />

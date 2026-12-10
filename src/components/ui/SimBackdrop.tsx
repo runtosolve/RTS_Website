@@ -226,6 +226,7 @@ precision mediump float;
 uniform vec4 lc;
 void main() { gl_FragColor = vec4(lc.rgb * lc.a, lc.a); }`;
 
+const PHONE_ANIM_DELAY = 8000; // ms a phone waits (absent any touch or scroll) before the animation starts
 const LOAD_PERIOD = 18; // s for one cycle: load to the last step, hold, reset
 const ORBIT_PERIOD = 90; // s for one turn of the camera
 const SWING_PERIOD = 40; // s for one rock of the camera back and forth
@@ -571,7 +572,22 @@ export function SimBackdrop({ animate, className }: { animate: boolean; classNam
         }
         raf = requestAnimationFrame(loop);
       };
-      if (animate) raf = requestAnimationFrame(loop);
+      if (animate && isPhone()) {
+        draw(performance.now());
+        const events = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
+        let timer = 0;
+        const begin = () => {
+          events.forEach((ev) => window.removeEventListener(ev, begin));
+          window.clearTimeout(timer);
+          if (!disposed) raf = requestAnimationFrame(loop);
+        };
+        events.forEach((ev) => window.addEventListener(ev, begin, { once: true, passive: true }));
+        timer = window.setTimeout(begin, PHONE_ANIM_DELAY);
+        cleanup = () => {
+          events.forEach((ev) => window.removeEventListener(ev, begin));
+          window.clearTimeout(timer);
+        };
+      } else if (animate) raf = requestAnimationFrame(loop);
       else {
         draw(performance.now());
         const ro = new ResizeObserver(() => draw(performance.now()));
