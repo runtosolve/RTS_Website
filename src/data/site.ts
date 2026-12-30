@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Code2,
   Cpu,
+  Database,
   DraftingCompass,
   FlaskConical,
   Mail,
@@ -21,7 +22,7 @@ export type NavItem = {
   children?: NavChild[];
 };
 
-export type OfferingTheme = "software" | "simulation" | "design" | "research";
+export type OfferingTheme = "software" | "simulation" | "design" | "research" | "data";
 
 export type OfferingSection = {
   title: string;
@@ -40,6 +41,7 @@ export type Offering = {
   introItems?: string[];
   lead?: string[];
   sections: OfferingSection[];
+  link?: { label: string; href: string };
 };
 
 type SocialLink = {
@@ -75,7 +77,7 @@ export const navItems: NavItem[] = [
         icon: Cpu,
       },
       {
-        label: "Design",
+        label: "Design automation",
         description: "Code-compliant structural design automation",
         href: "#what-we-offer",
         icon: DraftingCompass,
@@ -85,6 +87,12 @@ export const navItems: NavItem[] = [
         description: "Sponsored research, methods & open tools",
         href: "#what-we-offer",
         icon: FlaskConical,
+      },
+      {
+        label: "Data",
+        description: "Open structural test databases",
+        href: "#what-we-offer",
+        icon: Database,
       },
     ],
   },
@@ -102,9 +110,9 @@ export const offerings: Offering[] = [
     icon: Code2,
     title: "Software",
     theme: "software",
-    tagline: "Easy-to-use engineering solutions",
+    tagline: "Engineering",
     description:
-      "Web applications, console apps, customized proprietary solutions, and validated packages built for large-scale concurrent users.",
+      "Web applications, console apps, custom proprietary solutions, and validated packages built to serve large-scale concurrent users.",
     introItems: [
       "Easy-to-use engineering solutions",
       "Web applications and console apps",
@@ -167,9 +175,9 @@ export const offerings: Offering[] = [
     icon: Cpu,
     title: "Simulation",
     theme: "simulation",
-    tagline: "Deep nonlinear FE expertise",
+    tagline: "High fidelity",
     description:
-      "Models that capture the actual failure mechanism — with the software engineering to automate it and the code knowledge to make results usable.",
+      "Models that capture actual failure mechanisms, with software automation and code knowledge that make results usable.",
     lead: [
       "Deep nonlinear FE expertise, plus the software engineering to automate it, plus the code knowledge to make the results usable — usually three separate vendors.",
       "Model captures the actual failure mechanism rather than approximating it.",
@@ -322,13 +330,13 @@ export const offerings: Offering[] = [
   },
   {
     icon: DraftingCompass,
-    title: "Design",
+    title: "Automation",
     theme: "design",
-    tagline: "Design engines, not just analysis",
+    tagline: "Analysis and design",
     description:
-      "Automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+      "Automated, code-compliant tools that take structural members, components, and full systems from concept to verified design.",
     intro:
-      "RunToSolve's design capability centers on automated, code-compliant structural design tools for cold-formed steel (CFS), steel deck, and rack systems.",
+      "RunToSolve builds automated, code-compliant tools that take structural members, components, and full systems from concept to verified design, across materials, products, and building codes.",
     sections: [
       {
         title: "Design engines, not just analysis",
@@ -371,9 +379,9 @@ export const offerings: Offering[] = [
     icon: FlaskConical,
     title: "Research",
     theme: "research",
-    tagline: "Open research for structural systems",
+    tagline: "Structural systems",
     description:
-      "Innovative materials, cross-sectional configurations, and advanced computational methods — shared through publications, open-source tools, and industry collaboration.",
+      "New materials, shapes, and computational methods for structures, shared through papers, open-source tools, and industry collaboration.",
     sections: [
       {
         title: "What do we research?",
@@ -394,6 +402,30 @@ export const offerings: Offering[] = [
         ],
       },
     ],
+  },
+  {
+    icon: Database,
+    title: "Data",
+    theme: "data",
+    tagline: "Open access",
+    description:
+      "Structural test data, collected, curated, and freely shared through EngineerWithData to support better data-driven design models.",
+    intro:
+      "RunToSolve supports EngineerWithData, an open working group of practitioners, researchers and students that collects, curates and freely shares structural test data, so engineers can build better, more reliable data-driven design models.",
+    sections: [
+      {
+        title: "Open databases (CC BY 4.0)",
+        items: [
+          "600+ cold-formed steel column tests",
+          "Cold-formed steel coupon database",
+          "Fastener connection load–deformation tests",
+          "Measured member imperfections",
+          "Purlin pressure-box tests",
+          "Shear connector push-out tests",
+        ],
+      },
+    ],
+    link: { label: "Visit engineerwithdata.org", href: "https://engineerwithdata.org" },
   },
 ];
 

@@ -1,10 +1,11 @@
 import { useCallback, useState, type ReactNode } from "react";
+import { track } from "@vercel/analytics";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { Dialog } from "@/components/ui/Dialog";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { offerings } from "@/data/site";
 import type { Offering, OfferingTheme } from "@/data/site";
 import { classNames } from "@/lib/classNames";
@@ -86,6 +87,17 @@ const offeringThemes: Record<
     dialogIcon: "from-brand-800 to-brand-950",
     pill: "border-brand-800/15 bg-brand-900/5 text-brand-800 dark:border-white/15 dark:bg-white/10 dark:text-brand-100",
   },
+  data: {
+    icon: "border border-accent-500/35 bg-gradient-to-br from-accent-500/10 to-brand-500/10 text-accent-600 ring-1 ring-inset ring-accent-500/10 dark:border-accent-400/35 dark:text-accent-200",
+    iconHover:
+      "group-hover:scale-110 group-hover:border-transparent group-hover:bg-gradient-to-br group-hover:from-accent-500 group-hover:to-brand-600 group-hover:text-white group-hover:shadow-glow group-hover:ring-accent-400/30",
+    bar: "group-hover:from-accent-500 group-hover:to-brand-500",
+    cardGlow: "dark:group-hover:border-accent-400/30",
+    dialogBar: "from-accent-500 via-brand-500 to-brand-700",
+    dialogGlow: "bg-accent-500/15",
+    dialogIcon: "from-accent-500 to-brand-700",
+    pill: "border-accent-500/25 bg-accent-500/10 text-accent-800 dark:border-accent-400/30 dark:bg-accent-500/15 dark:text-accent-200",
+  },
 };
 
 export function WhatWeOffer() {
@@ -97,20 +109,19 @@ export function WhatWeOffer() {
       <Section
         id="what-we-offer"
         className="relative z-[1] border-t border-line bg-surface shadow-[0_-18px_50px_-28px_rgba(15,34,63,0.22)] !pt-10 sm:!pt-12 lg:!pt-14 dark:bg-[#15263f] dark:shadow-[0_-28px_70px_-24px_rgba(0,0,0,0.7)]"
-        eyebrow="Our Engineering Pillars"
       >
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+        <ul className="flex flex-wrap justify-center gap-5 sm:gap-6 xl:gap-5">
           {offerings.map((offering, i) => {
             const theme = offeringThemes[offering.theme];
             const Icon = offering.icon;
             const dialogId = `offering-dialog-${offering.theme}`;
 
             return (
-              <Reveal as="li" key={offering.title} delay={i * 0.08} className="h-full">
+              <Reveal as="li" key={offering.title} delay={i * 0.08} className="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-5rem)/5)]">
                 <article className="h-full" aria-labelledby={`offering-${offering.theme}-title`}>
                   <Card
                     prominent
-                    className={classNames("flex h-full flex-col p-6 sm:p-7", theme.cardGlow)}
+                    className={classNames("flex h-full flex-col p-6 sm:p-7 xl:!p-5", theme.cardGlow)}
                   >
                     <span
                       className={classNames(
@@ -151,7 +162,7 @@ export function WhatWeOffer() {
                       type="button"
                       variant="ghost"
                       size="md"
-                      className="mt-5 w-full justify-between px-4 opacity-90 transition-all duration-300 group-hover:border-accent-500/30 group-hover:bg-accent-500/10 group-hover:text-accent-700 group-hover:opacity-100 dark:group-hover:text-accent-300"
+                      className="mt-5 w-full justify-between whitespace-nowrap px-4 xl:gap-1 xl:!px-3 opacity-90 transition-all duration-300 group-hover:border-accent-500/30 group-hover:bg-accent-500/10 group-hover:text-accent-700 group-hover:opacity-100 dark:group-hover:text-accent-300"
                       aria-haspopup="dialog"
                       aria-expanded={activeOffering?.theme === offering.theme}
                       aria-controls={dialogId}
@@ -291,6 +302,19 @@ function OfferingDialog({
       </div>
 
       <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {offering.link && (
+          <LinkButton
+            href={offering.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            aria-label={`${offering.link.label} (opens in a new tab)`}
+            onClick={() => track("ewd_click", { from: "data-pillar" })}
+          >
+            {offering.link.label}
+            <ArrowRight size={16} aria-hidden="true" />
+          </LinkButton>
+        )}
         <Button
           type="button"
           variant="ghost"

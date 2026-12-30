@@ -38,7 +38,7 @@ npm run preview  # preview the production build
 src/
 ├─ components/
 │  ├─ layout/        # Navbar, Footer
-│  ├─ sections/      # Hero, About, WhatWeOffer, Highlight
+│  ├─ sections/      # Hero, About, WhatWeOffer
 │  └─ ui/            # Button, Card, Dialog, Container, Section, Reveal, SEO, Logo, ThemeToggle
 ├─ data/             # site.ts, teamImages.ts
 ├─ hooks/            # useScrolled, useActiveSection (scroll-spy)

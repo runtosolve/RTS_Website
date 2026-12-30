@@ -8,6 +8,7 @@
 - **Simulation**: nonlinear finite element models of steel and concrete that capture the actual failure mechanism (buckling, yielding, fracture, collapse), including geometric imperfections and residual stresses, dynamics, impact and extreme loading. Commercial solvers (Abaqus, LS-DYNA) and our own open-source solvers in Julia: shell finite elements built on Ferrite.jl and LDPM.jl, a Lattice Discrete Particle Model for concrete fracture. Simulation campaigns run on cloud HPC (AWS EC2, Rescale) and are validated against physical tests.
 - **Design**: automated, code-compliant structural design tools for steel and concrete members, systems and loads (AISI S100, AISC 360, ACI, ASCE 7, RMI), optimization, and data-driven design tools.
 - **Research**: sponsored research for government and industry on materials, structural systems and computational methods, shared openly.
+- **Data**: open structural test data through [EngineerWithData](https://engineerwithdata.org), an open working group supported by RunToSolve that collects, curates and freely shares test data (CC BY 4.0), including 600+ cold-formed steel column tests, a coupon database, fastener connection tests, measured member imperfections, purlin pressure-box tests and shear connector push-out tests.
 
 ## Areas of expertise
 
@@ -15,7 +16,6 @@ Cold-formed steel members and connections; steel storage racks and rack base pla
 
 ## Highlights
 
-- [EngineerWithData](https://engineerwithdata.org): open working group, supported by RunToSolve, that collects, curates and freely shares structural test data (CC BY 4.0), including 600+ cold-formed steel column tests, a coupon database, fastener connection tests and measured member imperfections.
 - [Open-source tools on GitHub](https://github.com/runtosolve)
 - [LDPM.jl](https://github.com/runtosolve/LDPM.jl): open-source Lattice Discrete Particle Model for concrete in Julia.
 
