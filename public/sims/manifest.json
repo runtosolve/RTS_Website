@@ -45,7 +45,7 @@
     {
       "id": "roof-standing-seam-purlin",
       "file": "roof-standing-seam-purlin.json",
-      "title": "Standing-seam roof panel, clip and Z-purlin \u00b7 pressure to peak",
+      "title": "Standing-seam roof panel, clip and Z-purlin \u00b7 under roof pressure",
       "view": {
         "az": 28,
         "elev": 14,

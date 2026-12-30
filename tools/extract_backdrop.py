@@ -23,6 +23,8 @@ ap.add_argument('--mesh', action='store_true', help='also store the element mesh
 ap.add_argument('--anchor-law', default='', metavar='d1,f1;d2,f2;…',
                 help='BasePlateFEA anchor law (points after (0,0), in, kip): rebuilds the anchor tension – elongation chart like the viewer')
 ap.add_argument('--anchor-limits', default='', metavar='x0,x1,y0,y1', help='axes of the anchor chart (BPFEA_ANCHOR_LIMITS)')
+ap.add_argument('--crop', type=float, nargs=6, metavar=('X0', 'X1', 'Y0', 'Y1', 'Z0', 'Z1'),
+                help='read only the nodes in this box (with --thin): for viewers too large to pass whole')
 ap.add_argument('--loads', action='store_true', help='store the viewer\'s force vectors and bolt forces (drawn as arrows) and the load values')
 ap.add_argument('--analyze', action='store_true', help='print local-deformation statistics only')
 A = ap.parse_args()
@@ -53,6 +55,34 @@ JS = r"""
       notes: Array.isArray(o.notes) ? o.notes.map(String) : (typeof o.notes === 'string' ? [o.notes] : Array.from(o.notes || []).map(String)) })) });
 })()
 """.replace('FIELD', json.dumps(A.field))
+
+JS_CROP = r"""
+(() => {
+  const D = window.__smf.D, npv = D.npv, nn = D.nn, nf = D.nf, B = BOX;
+  const fk = FIELD || D.field0; const fd = D.fields.find(f => f.key === fk) || D.fields[0];
+  const st = D.stored[fd.top], sb = D.stored[fd.bot], rt = D.range[fd.top], rb = D.range[fd.bot];
+  const nm = new Int32Array(nn).fill(-1), pm = new Int32Array(npv).fill(-1), N = [], P = [];
+  for (let i = 0; i < nn; i++) if ([0, 1, 2].every(c => D.x[3*i+c] >= B[2*c] && D.x[3*i+c] <= B[2*c+1])) { nm[i] = N.length; N.push(i); }
+  for (let s = 0; s < npv; s++) if (nm[D.pv_node[s]] >= 0) { pm[s] = P.length; P.push(s); }
+  const m = N.length, fv = new Array(m * nf).fill(0), yl = new Array(m * nf).fill(0), has = new Array(m).fill(0), disp = [], x = [];
+  for (const i of N) x.push(D.x[3*i], D.x[3*i+1], D.x[3*i+2]);
+  for (let k = 0; k < nf; k++) {
+    for (const i of N) for (let c = 0; c < 3; c++) disp.push(D.disp[3*(k*nn+i)+c]);
+    for (const s of P) { const i = k * m + nm[D.pv_node[s]];
+      for (const [S, R] of [[st, rt], [sb, rb]]) { const q = S[k * npv + s]; if (q === 65535) continue;
+        const v = Math.abs(R[0] + q / 65534 * (R[1] - R[0])); has[nm[D.pv_node[s]]] = 1; if (v > fv[i]) fv[i] = v;
+        if (fd.yield && v >= D.yield_tol * D.pv_fy[s]) yl[i] = 1; } } }
+  const node_part = new Array(m).fill(-1), faces = [], feature = [];
+  for (let f = 0; f < D.face_part.length; f++) { const t = [D.faces[3*f], D.faces[3*f+1], D.faces[3*f+2]];
+    if (!t.every(v => v < npv && pm[v] >= 0)) continue; for (const v of t) { faces.push(pm[v]); node_part[nm[D.pv_node[v]]] = D.face_part[f] - 1; } }
+  for (let e = 0; e + 1 < D.feature.length; e += 2) { const a = D.feature[e], b = D.feature[e+1];
+    if (a < npv && b < npv && pm[a] >= 0 && pm[b] >= 0) feature.push(pm[a], pm[b]); }
+  return JSON.stringify({ nn: m, nf, npv: P.length, up: Array.from(D.up), center: [0, 1, 2].map(c => (B[2*c] + B[2*c+1]) / 2), size: Math.max(B[1]-B[0], B[3]-B[2], B[5]-B[4]),
+    field: fd.label, fmax: fd.auto, yl, has, parts: D.parts.map(p => p.name), node_part, x, disp, fv, charts: D.charts.map(c => ({ x: Array.from(c.xs), y: Array.from(c.ys) })),
+    sv_node: P.map(s => nm[D.pv_node[s]]), sv_off: new Array(3 * P.length).fill(0), faces, edges: [], feature, overlays: [] });
+})()
+""".replace('FIELD', json.dumps(A.field)).replace('BOX', json.dumps(A.crop))
+if A.crop: JS = JS_CROP
 
 def read_viewer(path):
     url = 'file://' + urllib.request.pathname2url(path)

@@ -26,6 +26,7 @@ export type NavItem = {
 export type OfferingTheme = "software" | "simulation" | "design" | "research" | "data";
 
 export type OfferingSection = {
+  link?: { label: string; href: string; logo: string };
   title: string;
   paragraphs?: string[];
   items?: string[];
@@ -42,7 +43,6 @@ export type Offering = {
   introItems?: string[];
   lead?: string[];
   sections: OfferingSection[];
-  link?: { label: string; href: string; logo: string };
 };
 
 type SocialLink = {
@@ -167,7 +167,7 @@ export const offerings: Offering[] = [
     theme: "research",
     tagline: "Structural systems",
     description:
-      "New methods for steel, concrete, and timber structures, shared through papers, open-source tools, and industry collaboration.",
+      "New analysis methods for steel, concrete, timber, and hybrid structures, shared via papers, open-source tools, and industry collaboration.",
     introItems: [
       "Concrete at the aggregate scale: LDPM.jl",
       "Wood crushing: ConstitutiveModels.jl",
@@ -183,32 +183,37 @@ export const offerings: Offering[] = [
     icon: Database,
     title: "Data",
     theme: "data",
-    tagline: "Open access",
+    tagline: "Curated",
     description:
-      "Structural test data, collected, curated, and freely shared through EngineerWithData to support better data-driven design models.",
+      "Structural test data from proprietary databases and open access organizations like EngineerWithData.org for data-driven design.",
     intro:
-      "RunToSolve supports EngineerWithData, an open working group that collects, curates, and freely shares structural test data.",
+      "RunToSolve builds and curates structural databases, both proprietary and open access. Client data stays confidential unless the client chooses to share it.",
     sections: [
       {
-        title: "Open databases (CC BY 4.0)",
+        title: "Proprietary databases",
         items: [
-          "600+ cold-formed steel column tests",
-          "Steel coupon tests",
-          "Fastener connection tests",
-          "Measured member imperfections",
-          "Purlin pressure-box tests",
-          "Shear connector push-out tests",
+          "Confidential test and product data",
+          "Private to your organization",
+          "Connected to custom design software",
         ],
       },
       {
-        title: "Open tools",
+        title: "Open access databases (CC BY 4.0)",
+        link: { label: "EngineerWithData.org", href: "https://engineerwithdata.org", logo: turtleLogo },
+        items: [
+          "600+ cold-formed steel column tests",
+          "Coupon, fastener, and connector tests",
+          "Purlin tests and member imperfections",
+        ],
+      },
+      {
+        title: "Tools for both",
         items: [
           "Test data from papers: DataExtractor.jl",
           "Quality checks: DataValidator.jl",
         ],
       },
     ],
-    link: { label: "EngineerWithData.org", href: "https://engineerwithdata.org", logo: turtleLogo },
   },
 ];
 

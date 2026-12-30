@@ -7,9 +7,9 @@ type SEOProps = {
 };
 
 const DEFAULTS = {
-  title: "RunToSolve — Engineering insight to perform and grow",
+  title: "RunToSolve — Structural engineering software, simulation and research",
   description:
-    "RunToSolve leads engineering advances in steel, concrete and timber for government and industry with open-source software, nonlinear simulation, structural design and research.",
+    "Structural engineering software, nonlinear simulation, design automation and research in steel, concrete and timber, for government and industry.",
   url: "https://www.runtosolve.com",
 };
 

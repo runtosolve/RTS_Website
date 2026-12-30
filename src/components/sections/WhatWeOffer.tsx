@@ -169,6 +169,7 @@ export function WhatWeOffer() {
                         theme.bar
                       )}
                     />
+                    <PanelText offering={offering} />
                   </Card>
                 </article>
               </Reveal>
@@ -185,6 +186,31 @@ export function WhatWeOffer() {
         />
       )}
     </>
+  );
+}
+
+/** The panel's text, kept in the page's HTML so search engines can read it before a card is opened. */
+function PanelText({ offering }: { offering: Offering }) {
+  const list = (items: string[] = []) =>
+    items.length > 0 && (
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{withPackageLinks(item)}</li>
+        ))}
+      </ul>
+    );
+  return (
+    <div hidden>
+      {offering.intro && <p>{offering.intro}</p>}
+      {list(offering.introItems)}
+      {offering.sections.map((section) => (
+        <div key={section.title}>
+          <h4>{section.title}</h4>
+          {section.link && <a href={section.link.href}>{section.link.label}</a>}
+          {list(section.items)}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -238,20 +264,6 @@ function OfferingDialog({
         {offering.intro ?? offering.description}
       </p>
 
-      {offering.link && (
-        <a
-          href={offering.link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${offering.link.label} (opens in a new tab)`}
-          onClick={() => track("ewd_click", { from: "data-pillar" })}
-          className="mt-4 inline-flex items-center gap-3 rounded-lg text-base font-semibold text-accent-700 underline underline-offset-4 hover:text-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-accent-400 dark:hover:text-accent-300"
-        >
-          <img src={offering.link.logo} alt="" className="h-14 w-auto" />
-          {offering.link.label}
-        </a>
-      )}
-
       {offering.introItems && offering.introItems.length > 0 && (
         <BulletList items={offering.introItems} className="mt-3" />
       )}
@@ -281,6 +293,20 @@ function OfferingDialog({
               >
                 {section.title}
               </h3>
+
+              {section.link && (
+                <a
+                  href={section.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${section.link.label} (opens in a new tab)`}
+                  onClick={() => track("ewd_click", { from: "data-pillar" })}
+                  className="mt-2 inline-flex items-center gap-3 rounded-lg text-base font-semibold text-accent-700 underline underline-offset-4 hover:text-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-accent-400 dark:hover:text-accent-300"
+                >
+                  <img src={section.link.logo} alt="" className="h-14 w-auto" />
+                  {section.link.label}
+                </a>
+              )}
 
               {section.paragraphs?.map((paragraph, index) => (
                 <p
