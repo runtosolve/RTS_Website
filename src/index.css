@@ -179,9 +179,6 @@
     }
   }
 
-  .logo-invert {
-    filter: brightness(0) invert(1);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

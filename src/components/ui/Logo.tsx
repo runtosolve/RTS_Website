@@ -1,6 +1,7 @@
 import { classNames } from "@/lib/classNames";
 import { site } from "@/data/site";
-import logoUrl from "@/assets/runtosolve-logo.png";
+import logoColor from "@/assets/runtosolve-logo-color.svg";
+import logoWhite from "@/assets/runtosolve-logo-white.svg";
 
 type LogoProps = {
   className?: string;
@@ -8,19 +9,29 @@ type LogoProps = {
   withTagline?: boolean;
 };
 
+const size =
+  "h-[2.1rem] w-auto select-none sm:h-[2.75rem] lg:h-[3rem] xl:h-[3.5rem]";
+
 export function Logo({ className, light = false, withTagline = false }: LogoProps) {
+  const image = (src: string, visibility = "") => (
+    <img
+      src={src}
+      alt={`${site.legalName} logo`}
+      width={317}
+      height={56}
+      className={classNames(size, visibility)}
+    />
+  );
   return (
-    <span className={classNames("inline-flex flex-col", className)}>
-      <img
-        src={logoUrl}
-        alt={`${site.legalName} logo`}
-        width={264}
-        height={60}
-        className={classNames(
-          "h-[2.75rem] w-auto max-w-[12rem] select-none object-contain object-left sm:h-[3.25rem] sm:max-w-[14.5rem] lg:h-[3rem] lg:max-w-[13rem] xl:h-[3.75rem] xl:w-[16.5rem] xl:max-w-none",
-          light ? "logo-invert" : "dark:logo-invert"
-        )}
-      />
+    <span className={classNames("inline-flex flex-col items-start", className)}>
+      {light ? (
+        image(logoWhite)
+      ) : (
+        <>
+          {image(logoColor, "dark:hidden")}
+          {image(logoWhite, "hidden dark:block")}
+        </>
+      )}
       {withTagline && (
         <span
           className={classNames(
