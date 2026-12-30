@@ -38,7 +38,7 @@ npm run preview  # preview the production build
 src/
 ├─ components/
 │  ├─ layout/        # Navbar, Footer
-│  ├─ sections/      # Hero, About, WhatWeOffer, News
+│  ├─ sections/      # Hero, About, WhatWeOffer, Highlight
 │  └─ ui/            # Button, Card, Dialog, Container, Section, Reveal, SEO, Logo, ThemeToggle
 ├─ data/             # site.ts, teamImages.ts
 ├─ hooks/            # useScrolled, useActiveSection (scroll-spy)
@@ -51,7 +51,7 @@ src/
 
 ## Customization
 
-- **Content** — edit `src/data/site.ts` (nav, hero, offerings, news, socials).
+- **Content** — edit `src/data/site.ts` (nav, hero, offerings, socials).
 - **Theme** — brand/accent colors and fonts live in `tailwind.config.js`.
 
 ## Accessibility & SEO

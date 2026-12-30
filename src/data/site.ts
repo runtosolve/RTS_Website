@@ -42,15 +42,6 @@ export type Offering = {
   sections: OfferingSection[];
 };
 
-type NewsItem = {
-  tag: string;
-  category: string;
-  title: string;
-  description: string;
-  meta: string[];
-  video?: { id: string; url: string; cta: string; host: string };
-};
-
 type SocialLink = {
   label: string;
   href: string;
@@ -442,31 +433,6 @@ export const leadership = {
   ],
   linkedin: "https://www.linkedin.com/in/cris-moen-3b42a34/",
 };
-
-export const news: NewsItem[] = [
-  {
-    tag: "Podcast",
-    category: "Feature",
-    title: "Cris Moen Discusses Digital CFS Tools and Automation",
-    description:
-      "RunToSolve founder Dr. Cristopher D. Moen shares insights on cold-formed steel engineering, software automation, and the future of digital design tools in a podcast hosted by Scottsdale Construction Systems.",
-    meta: ["Podcast Feature", "CFS Innovation", "Digital Tools"],
-    video: {
-      id: "gODBiMSqI-I",
-      url: "https://youtu.be/gODBiMSqI-I",
-      cta: "Play the podcast",
-      host: "Hosted by Scottsdale Construction Systems",
-    },
-  },
-  {
-    tag: "Award",
-    category: "Recognition",
-    title: "AEC Tech Hackathon — Most Impactful Hack Award",
-    description:
-      "Our team was recognized in NYC for a contract-analysis tool powered by a locally runnable LLM that drafts B101 agreements, extracts scope-of-work details, and cross-validates against Revit models.",
-    meta: ["New York City", "Most Impactful", "AI + BIM"],
-  },
-];
 
 export const socials: SocialLink[] = [
   { label: "Email", href: `mailto:${site.email}`, icon: Mail },
