@@ -45,20 +45,21 @@
     {
       "id": "roof-standing-seam-purlin",
       "file": "roof-standing-seam-purlin.json",
-      "title": "Standing-seam metal roof on Z-purlins \u00b7 pressure to peak",
+      "title": "Standing-seam roof panel, clip and Z-purlin \u00b7 pressure to peak",
       "view": {
-        "az": 215,
-        "elev": 32,
+        "az": 28,
+        "elev": 14,
         "zoom": 0.85,
-        "swing": 25,
+        "swing": 14,
         "x": 0.2,
         "y": -0.02
-      }
+      },
+      "lite": true
     },
     {
       "id": "strap-braced-wall-lateral",
       "file": "strap-braced-wall-lateral.json",
-      "title": "Strap-braced cold-formed steel wall \u00b7 lateral load to collapse",
+      "title": "Strap-braced, deck-sheathed wall (front deck not drawn) \u00b7 lateral load to collapse",
       "view": {
         "az": 200,
         "elev": 18,
@@ -107,6 +108,35 @@
         "swing": 30,
         "x": 0.47,
         "y": -0.08
+      },
+      "lite": true
+    },
+    {
+      "id": "ldpm-anchor-uplift-type2",
+      "file": "ldpm-anchor-uplift-type2.json",
+      "engine": "LDPM.jl simulation",
+      "title": "Rack base plate anchors in concrete \u00b7 Type 2, uplift to breakout",
+      "view": {
+        "az": 196,
+        "elev": 18,
+        "zoom": 0.85,
+        "swing": 20,
+        "x": 0.2,
+        "y": -0.04
+      }
+    },
+    {
+      "id": "cfs-studs-on-clt-floor",
+      "file": "cfs-studs-on-clt-floor.json",
+      "engine": "RunMyFEA.jl simulation",
+      "title": "Steel stud walls bearing on a CLT floor \u00b7 wall load to wood crushing",
+      "view": {
+        "az": 200,
+        "elev": 16,
+        "zoom": 0.85,
+        "swing": 18,
+        "x": 0.2,
+        "y": -0.04
       },
       "lite": true
     }

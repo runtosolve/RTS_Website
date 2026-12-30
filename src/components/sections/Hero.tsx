@@ -55,7 +55,7 @@ export function Hero() {
               original height whatever the animation's height is. */}
           <div className={classNames("relative z-10 max-w-2xl lg:flex lg:max-w-none lg:flex-col lg:justify-center", HERO_BOX)}>
             <h1 className="hero-rise max-w-4xl text-[2rem] font-extrabold leading-[1.12] text-heading text-balance sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-[3.1rem] xl:text-[3.65rem] 2xl:text-[4rem]">
-              <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text text-transparent dark:from-accent-300 dark:to-accent-400 lg:block">
+              <span className="bg-gradient-to-r from-accent-700 to-accent-600 bg-clip-text pb-[0.2em] text-transparent dark:from-accent-300 dark:to-accent-400 lg:-mb-[0.2em] lg:block">
                 Engineering insight
               </span>{" "}
               <span className="lg:block">to perform and grow</span>

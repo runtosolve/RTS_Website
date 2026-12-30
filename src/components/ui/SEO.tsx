@@ -9,7 +9,7 @@ type SEOProps = {
 const DEFAULTS = {
   title: "RunToSolve — Engineering technology for government and industry",
   description:
-    "RunToSolve leads engineering advances for government and industry with open-source software, nonlinear simulation, structural design and research.",
+    "RunToSolve leads engineering advances in steel, concrete and timber for government and industry with open-source software, nonlinear simulation, structural design and research.",
   url: "https://www.runtosolve.com",
 };
 

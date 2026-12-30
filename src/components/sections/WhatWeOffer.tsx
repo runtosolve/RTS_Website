@@ -1,32 +1,33 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { track } from "@vercel/analytics";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { Dialog } from "@/components/ui/Dialog";
-import { Button, LinkButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { offerings } from "@/data/site";
 import type { Offering, OfferingTheme } from "@/data/site";
 import { classNames } from "@/lib/classNames";
 
-function withAppsLink(text: string): ReactNode {
-  const host = "apps.runtosolve.com";
-  const at = text.indexOf(host);
-  if (at === -1) return text;
-  return (
-    <>
-      {text.slice(0, at)}
+/** Package names ("LDPM.jl") link to their repository under github.com/runtosolve. */
+function withPackageLinks(text: string): ReactNode {
+  return text.split(/(\b\w+\.jl\b)/).map((part, i) =>
+    i % 2 ? (
       <a
-        href="http://apps.runtosolve.com"
+        key={part}
+        href={`https://github.com/runtosolve/${part}`}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`${part} on GitHub (opens in a new tab)`}
+        onClick={() => track("github_click", { from: "panel", package: part })}
         className="rounded-sm font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-accent-400 dark:hover:text-accent-300"
       >
-        {host}
+        {part}
       </a>
-      {text.slice(at + host.length)}
-    </>
+    ) : (
+      part
+    )
   );
 }
 
@@ -143,7 +144,18 @@ export function WhatWeOffer() {
                       id={`offering-${offering.theme}-title`}
                       className={classNames(offering.tagline ? "mt-2" : "mt-5", "text-lg font-semibold text-heading transition-colors duration-300 group-hover:text-brand-600 sm:text-xl dark:group-hover:text-brand-200")}
                     >
-                      {offering.title}
+                      {/* the button's ::after covers the whole card, so a click anywhere opens the panel */}
+                      <button
+                        type="button"
+                        className="text-left after:absolute after:-inset-7 after:z-10 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:underline focus-visible:decoration-accent-500 focus-visible:decoration-2 focus-visible:underline-offset-4"
+                        aria-haspopup="dialog"
+                        aria-expanded={activeOffering?.theme === offering.theme}
+                        aria-controls={dialogId}
+                        aria-label={`Learn more about ${offering.title}`}
+                        onClick={() => setActiveOffering(offering)}
+                      >
+                        {offering.title}
+                      </button>
                     </h3>
 
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-muted transition-colors duration-300 group-hover:text-body">
@@ -157,25 +169,6 @@ export function WhatWeOffer() {
                         theme.bar
                       )}
                     />
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="md"
-                      className="mt-5 w-full justify-between whitespace-nowrap px-4 xl:gap-1 xl:!px-3 opacity-90 transition-all duration-300 group-hover:border-accent-500/30 group-hover:bg-accent-500/10 group-hover:text-accent-700 group-hover:opacity-100 dark:group-hover:text-accent-300"
-                      aria-haspopup="dialog"
-                      aria-expanded={activeOffering?.theme === offering.theme}
-                      aria-controls={dialogId}
-                      aria-label={`Learn more about ${offering.title}`}
-                      onClick={() => setActiveOffering(offering)}
-                    >
-                      <span>Explore {offering.title.toLowerCase()}</span>
-                      <ArrowRight
-                        size={16}
-                        aria-hidden="true"
-                        className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
-                      />
-                    </Button>
                   </Card>
                 </article>
               </Reveal>
@@ -245,6 +238,20 @@ function OfferingDialog({
         {offering.intro ?? offering.description}
       </p>
 
+      {offering.link && (
+        <a
+          href={offering.link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${offering.link.label} (opens in a new tab)`}
+          onClick={() => track("ewd_click", { from: "data-pillar" })}
+          className="mt-4 inline-flex items-center gap-3 rounded-lg text-base font-semibold text-accent-700 underline underline-offset-4 hover:text-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-accent-400 dark:hover:text-accent-300"
+        >
+          <img src={offering.link.logo} alt="" className="h-14 w-auto" />
+          {offering.link.label}
+        </a>
+      )}
+
       {offering.introItems && offering.introItems.length > 0 && (
         <BulletList items={offering.introItems} className="mt-3" />
       )}
@@ -262,7 +269,7 @@ function OfferingDialog({
         </div>
       )}
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-5 space-y-5 empty:hidden">
         {offering.sections.map((section, sectionIndex) => {
           const sectionHeadingId = `${dialogId}-section-${sectionIndex}-${slugify(section.title)}`;
 
@@ -280,7 +287,7 @@ function OfferingDialog({
                   key={`${sectionHeadingId}-p-${index}`}
                   className="mt-1.5 text-sm leading-relaxed break-words text-justify hyphens-auto text-body sm:text-[0.9375rem]"
                 >
-                  {withAppsLink(paragraph)}
+                  {paragraph}
                 </p>
               ))}
 
@@ -302,19 +309,6 @@ function OfferingDialog({
       </div>
 
       <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
-        {offering.link && (
-          <LinkButton
-            href={offering.link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="secondary"
-            aria-label={`${offering.link.label} (opens in a new tab)`}
-            onClick={() => track("ewd_click", { from: "data-pillar" })}
-          >
-            {offering.link.label}
-            <ArrowRight size={16} aria-hidden="true" />
-          </LinkButton>
-        )}
         <Button
           type="button"
           variant="ghost"
@@ -348,8 +342,8 @@ function BulletList({
             aria-hidden="true"
             focusable="false"
           />
-          <span className="min-w-0 flex-1 break-words text-justify hyphens-auto [overflow-wrap:anywhere]">
-            {withAppsLink(item)}
+          <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+            {withPackageLinks(item)}
           </span>
         </li>
       ))}
