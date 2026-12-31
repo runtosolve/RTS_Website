@@ -131,7 +131,7 @@ export const offerings: Offering[] = [
     theme: "simulation",
     tagline: "High fidelity",
     description:
-      "Open-source nonlinear solvers for steel, concrete, and timber that capture buckling, crushing, and fracture through collapse.",
+      "Open-source nonlinear solvers for quasi-static, explicit dynamic, cyclic, and time-dependent response through collapse.",
     introItems: [
       "Our own solvers, public on GitHub",
       "Concrete fracture, impact, anchors: LDPM.jl",
@@ -167,7 +167,7 @@ export const offerings: Offering[] = [
     theme: "research",
     tagline: "Structural systems",
     description:
-      "New analysis methods for steel, concrete, timber, and hybrid structures, shared via papers, open-source tools, and industry collaboration.",
+      "Advanced analysis and constitutive models shared via academic publications, open-source tools, and industry collaboration.",
     introItems: [
       "Concrete at the aggregate scale: LDPM.jl",
       "Wood crushing: ConstitutiveModels.jl",
